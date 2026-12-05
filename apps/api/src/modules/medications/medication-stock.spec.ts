@@ -116,4 +116,34 @@ describe('computeMedicationStock', () => {
     );
     expect(s.daysRemaining).toBe(3);
   });
+  it('dose décimale : pas de bruit flottant dans le stock restant', () => {
+    // 0,1/jour depuis le 06/08 → 41 prises → 15,9 restants (et non 15.899999…).
+    const s = computeMedicationStock(
+      {
+        quantity: 20,
+        dailyRate: '0.10',
+        startDate: '2026-08-06',
+        skipDays: [],
+        alertDaysBefore: 7,
+      },
+      NOW,
+    );
+    expect(s.remainingQuantity).toBe(15.9);
+  });
+
+  it('dose décimale : la rupture ne compte pas un jour de trop (1 unité à 0,1/jour = 10 jours)', () => {
+    // Prises du 16 au 25 inclus → rupture le 25 septembre.
+    const s = computeMedicationStock(
+      {
+        quantity: 1,
+        dailyRate: '0.10',
+        startDate: '2026-09-16',
+        skipDays: [],
+        alertDaysBefore: 0,
+      },
+      NOW,
+    );
+    expect(s.daysRemaining).toBe(10);
+    expect(s.runOutDate).toBe('2026-09-25');
+  });
 });
