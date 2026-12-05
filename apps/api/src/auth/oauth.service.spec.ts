@@ -29,6 +29,13 @@ describe('OAuthService', () => {
     expect(codeVerifier.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['cid', true],
+    [undefined, false],
+  ] as const)('isConfigured (client %s) → %s', (id, expected) => {
+    expect(new OAuthService(config(id), r).isConfigured()).toBe(expected);
+  });
+
   it('createAuthorization : lance si non configuré', () => {
     const svc = new OAuthService(config(undefined), r);
     expect(() => svc.createAuthorization()).toThrow(

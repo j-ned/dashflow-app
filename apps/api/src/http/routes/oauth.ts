@@ -55,9 +55,16 @@ export function oauthRoutes(d: HttpDeps) {
     async (c) => (await pendingProof(c))?.sub,
   );
 
+  const unavailable = (c: Context<AppEnv>) =>
+    c.redirect(`${frontUrl}/auth/login?error=oauth_unavailable`, 302);
+
   return (
     new Hono<AppEnv>()
+      // Le front n'affiche « Continuer avec Google » que si le serveur a ses identifiants.
+      .get('/status', (c) => c.json({ enabled: d.oauth.isConfigured() }))
+
       .get('/', strict, (c) => {
+        if (!d.oauth.isConfigured()) return unavailable(c);
         const { url, state, codeVerifier } = d.oauth.createAuthorization();
         setAppCookie(c, OAUTH_STATE_COOKIE, state, oauthCookieOptions(isProd));
         setAppCookie(
@@ -70,6 +77,7 @@ export function oauthRoutes(d: HttpDeps) {
       })
 
       .get('/callback', strict, async (c) => {
+        if (!d.oauth.isConfigured()) return unavailable(c);
         const code = c.req.query('code');
         const state = c.req.query('state');
         const cookieState = getCookie(c, OAUTH_STATE_COOKIE);

@@ -240,6 +240,15 @@ describe('Login : authentification 2 étapes (sécurité)', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
+    it('queryParam error=oauth_unavailable → dit que Google n’est pas proposé ici', () => {
+      const { cmp, auth } = makeComponent({
+        queryParams: { error: 'oauth_unavailable' },
+      });
+
+      expect(cmp.error()).toBe('auth.login.errors.oauthUnavailable');
+      expect(auth.hydrateFromCookie).not.toHaveBeenCalled();
+    });
+
     it('queryParam error inconnu → message générique oauthGeneric', () => {
       const { cmp } = makeComponent({ queryParams: { error: 'something_else' } });
 

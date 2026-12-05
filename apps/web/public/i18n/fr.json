@@ -90,6 +90,7 @@
         "oauthFailed": "Erreur lors de la connexion OAuth.",
         "oauthExpired": "La session OAuth a expiré, réessayez.",
         "oauthNoEmail": "Aucun courriel récupéré du fournisseur.",
+        "oauthUnavailable": "La connexion avec Google n’est pas disponible pour le moment.",
         "oauthGeneric": "Erreur de connexion.",
         "tokenLoginFailed": "Erreur lors de la connexion.",
         "invalidCredentials": "Email ou mot de passe incorrect.",
