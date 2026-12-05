@@ -82,6 +82,21 @@ describe('Socle HTTP Hono', () => {
     }
   });
 
+  it('chemin avec un saut de ligne encodé : les middlewares globaux s’appliquent quand même', async () => {
+    const app = createApp(d);
+    for (const path of ['/documents%0A', '/admin%0D', '/patients%E2%80%A8']) {
+      const res = await app.request(path);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS))
+        expect(res.headers.get(name), `${path} ${name}`).toBe(value);
+    }
+    for (const path of [
+      '/documents/abc%0A',
+      '/patients/x%0D',
+      '/admin/users%E2%80%A9',
+    ])
+      expect((await app.request(path)).status, path).toBe(401);
+  });
+
   it('404 : même corps que Nest, sans compter dans le throttling', async () => {
     const res = await createApp(d).request('/nope?x=1');
     expect(res.status).toBe(404);
