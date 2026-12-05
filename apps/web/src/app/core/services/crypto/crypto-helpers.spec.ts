@@ -4,6 +4,7 @@ import {
   base64ToBuffer,
   bytesToHex,
   hexToBytes,
+  InvalidHexError,
   encryptWithKey,
   decryptWithKey,
   encryptBufferWithKey,
@@ -26,6 +27,19 @@ describe('encoding helpers', () => {
 
     expect(hex).toBe('000f10ff');
     expect(restored).toEqual(original);
+  });
+
+  it('hexToBytes accepte majuscules et minuscules', () => {
+    expect(hexToBytes('00ffAB')).toEqual(new Uint8Array([0, 255, 171]));
+  });
+
+  it.each([
+    ['vide', ''],
+    ['longueur impaire', 'abc'],
+    ['caractère non hexadécimal', '0g'],
+    ['espace', '0a 1b'],
+  ])('hexToBytes refuse une chaîne %s au lieu de produire des octets faux', (_cas, hex) => {
+    expect(() => hexToBytes(hex)).toThrow(InvalidHexError);
   });
 
   it('bytesToHex pads single-digit bytes', () => {

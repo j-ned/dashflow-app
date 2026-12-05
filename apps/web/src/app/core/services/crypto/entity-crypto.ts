@@ -87,8 +87,8 @@ export function isBoundBlob(encryptedData: string): boolean {
 }
 
 export async function decryptEntity<T>(row: ApiRow, key: CryptoKey): Promise<T> {
-  const { encryptedData, ...cleartext } = row;
-  const blob = encryptedData!;
+  const { encryptedData: blob, ...cleartext } = row;
+  if (!blob) throw new BlobBindingError(`Ligne ${String(row['id'])} sans données chiffrées`);
   let sensitiveJson: string;
   if (isBoundBlob(blob)) {
     const rowId = row['id'];
