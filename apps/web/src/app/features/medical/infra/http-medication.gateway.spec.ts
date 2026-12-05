@@ -88,6 +88,25 @@ describe('HttpMedicationGateway', () => {
     expect(await promise).toEqual(MEDICATION);
   });
 
+  // Postgres renvoie la colonne `numeric` en chaîne : la réponse d'une écriture doit être convertie
+  // comme celle d'une lecture.
+  const SERVER_ROW = { ...MEDICATION, dailyRate: '1.50' };
+
+  it.each([
+    ['create', 'POST', '/medications', () => gateway.create(MEDICATION)],
+    ['update', 'PUT', '/medications/med-1', () => gateway.update('med-1', { quantity: 40 })],
+    ['refill', 'PATCH', '/medications/med-1/refill', () => gateway.refill(MEDICATION, 20)],
+  ] as const)(
+    '%s() en clair : dailyRate de la réponse converti en nombre',
+    async (_name, method, path, call) => {
+      const promise = firstValueFrom(call());
+      httpController.expectOne({ method, url: `${environment.apiUrl}${path}` }).flush(SERVER_ROW);
+      httpController.verify();
+
+      expect((await promise).dailyRate).toBe(1.5);
+    },
+  );
+
   it('delete() should DELETE /api/medications/:id', async () => {
     const promise = firstValueFrom(gateway.delete('med-1'));
     httpController
