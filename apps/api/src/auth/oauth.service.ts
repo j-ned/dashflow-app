@@ -1,10 +1,11 @@
-import type { Google } from 'arctic';
-
-/**
- * `arctic` n'est publié qu'en ESM : chargé par import() dynamique depuis ce module CommonJS.
- */
-const loadArctic = () => import('arctic');
-import { AuthRepository } from './auth.repository';
+import { z } from 'zod';
+import type { AuthRepository } from './auth.repository';
+import {
+  exchangeGoogleCode,
+  googleAuthorizationUrl,
+  randomToken,
+  type GoogleClient,
+} from './google-oauth';
 import type { Env } from '../config/env.schema';
 import type { users } from '../db/schema';
 import { InternalError } from '../common/errors';
@@ -16,35 +17,44 @@ export interface GoogleProfile {
   displayName: string;
 }
 
+/** Profil `userinfo` de Google : seuls les champs lus ici, le reste est ignoré. */
+const userinfoSchema = z.object({
+  id: z.string().optional(),
+  email: z.string().optional(),
+  verified_email: z.boolean().optional(),
+  name: z.string().optional(),
+});
+
 export class OAuthService {
   constructor(
     private readonly config: Pick<
       Env,
       'APP_URL' | 'GOOGLE_CLIENT_ID' | 'GOOGLE_CLIENT_SECRET'
     >,
-    private readonly repo: AuthRepository,
+    private readonly repo: Pick<
+      AuthRepository,
+      'findByGoogleId' | 'findByEmail' | 'updateUser' | 'createUser'
+    >,
   ) {}
 
-  private async google(): Promise<Google> {
+  private google(): GoogleClient {
     const clientId = this.config.GOOGLE_CLIENT_ID;
     const clientSecret = this.config.GOOGLE_CLIENT_SECRET;
     if (!clientId || !clientSecret)
       throw new InternalError('Google OAuth non configuré');
     const redirectUri = `${this.config.APP_URL}/auth/oauth/google/callback`;
-    const { Google } = await loadArctic();
-    return new Google(clientId, clientSecret, redirectUri);
+    return { clientId, clientSecret, redirectUri };
   }
 
-  async createAuthorization(): Promise<{
+  createAuthorization(): {
     url: string;
     state: string;
     codeVerifier: string;
-  }> {
-    const { generateState, generateCodeVerifier } = await loadArctic();
-    const google = await this.google();
-    const state = generateState();
-    const codeVerifier = generateCodeVerifier();
-    const url = google.createAuthorizationURL(state, codeVerifier, [
+  } {
+    const google = this.google();
+    const state = randomToken();
+    const codeVerifier = randomToken();
+    const url = googleAuthorizationUrl(google, state, codeVerifier, [
       'openid',
       'email',
       'profile',
@@ -56,18 +66,20 @@ export class OAuthService {
     code: string,
     codeVerifier: string,
   ): Promise<GoogleProfile> {
-    const google = await this.google();
-    const tokens = await google.validateAuthorizationCode(code, codeVerifier);
+    const accessToken = await exchangeGoogleCode(
+      this.google(),
+      code,
+      codeVerifier,
+    );
     const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${tokens.accessToken()}` },
+      headers: { Authorization: `Bearer ${accessToken}` },
     });
     if (!res.ok) throw new Error('oauth_userinfo_failed');
-    const p = (await res.json()) as {
-      id?: string;
-      email?: string;
-      verified_email?: boolean;
-      name?: string;
-    };
+    const parsed = userinfoSchema.safeParse(await res.json());
+    if (!parsed.success) {
+      throw new Error('oauth_userinfo_failed', { cause: parsed.error });
+    }
+    const p = parsed.data;
     if (!p.id) throw new Error('oauth_no_id');
     if (!p.email) throw new Error('oauth_no_email');
     // Un e-mail non vérifié chez Google ne prouve rien : refuser plutôt que lier un compte.
