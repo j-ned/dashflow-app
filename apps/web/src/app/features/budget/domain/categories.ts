@@ -21,70 +21,76 @@ export type BudgetCategory = {
   readonly color: string;
 };
 
-const OTHER_CATEGORY: BudgetCategory = {
-  key: 'other',
-  label: 'Autre',
-  i18nKey: 'budget.analytics.category.other',
-  color: 'var(--color-text-muted)',
-};
-
-export const BUDGET_CATEGORIES: readonly BudgetCategory[] = [
-  {
+/**
+ * Table indexée par clé : le type exige une entrée par `BudgetCategoryKey`, les groupes y
+ * puisent sans recherche ni assertion. L'ordre d'écriture fixe celui de `BUDGET_CATEGORIES`.
+ */
+const CATEGORY_BY_KEY: Readonly<Record<BudgetCategoryKey, BudgetCategory>> = {
+  housing: {
     key: 'housing',
     label: 'Logement',
     i18nKey: 'budget.analytics.category.housing',
     color: 'var(--color-ib-blue)',
   },
-  {
+  transport: {
     key: 'transport',
     label: 'Transport',
     i18nKey: 'budget.analytics.category.transport',
     color: 'var(--color-ib-cyan)',
   },
-  {
+  food: {
     key: 'food',
     label: 'Alimentation',
     i18nKey: 'budget.analytics.category.food',
     color: 'var(--color-ib-green)',
   },
-  {
+  health: {
     key: 'health',
     label: 'Santé',
     i18nKey: 'budget.analytics.category.health',
     color: 'var(--color-ib-red)',
   },
-  {
+  leisure: {
     key: 'leisure',
     label: 'Loisirs',
     i18nKey: 'budget.analytics.category.leisure',
     color: 'var(--color-ib-purple)',
   },
-  {
+  subscription: {
     key: 'subscription',
     label: 'Abonnement',
     i18nKey: 'budget.analytics.category.subscription',
     color: 'var(--color-ib-orange)',
   },
-  {
+  insurance: {
     key: 'insurance',
     label: 'Assurance',
     i18nKey: 'budget.analytics.category.insurance',
     color: 'var(--color-ib-yellow)',
   },
-  {
+  envelope: {
     key: 'envelope',
     label: 'Enveloppe',
     i18nKey: 'budget.analytics.category.envelope',
     color: 'var(--color-ib-cyan)',
   },
-  {
+  repayment: {
     key: 'repayment',
     label: 'Remboursement',
     i18nKey: 'budget.analytics.category.repayment',
     color: 'var(--color-ib-pink)',
   },
-  OTHER_CATEGORY,
-];
+  other: {
+    key: 'other',
+    label: 'Autre',
+    i18nKey: 'budget.analytics.category.other',
+    color: 'var(--color-text-muted)',
+  },
+};
+
+export const BUDGET_CATEGORIES: readonly BudgetCategory[] = Object.values(CATEGORY_BY_KEY);
+
+const OTHER_CATEGORY = CATEGORY_BY_KEY.other;
 
 const BY_FOLDED_LABEL = new Map<string, BudgetCategory>(
   BUDGET_CATEGORIES.map((category) => [foldText(category.label), category]),
@@ -107,36 +113,26 @@ export const CATEGORY_GROUPS: readonly CategoryGroup[] = [
   {
     key: 'living',
     label: 'Vie courante',
-    categories: [
-      BUDGET_CATEGORIES.find((c) => c.key === 'food')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'housing')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'transport')!,
-    ],
+    categories: [CATEGORY_BY_KEY.food, CATEGORY_BY_KEY.housing, CATEGORY_BY_KEY.transport],
   },
   {
     key: 'recurring',
     label: 'Récurrent',
     categories: [
-      BUDGET_CATEGORIES.find((c) => c.key === 'subscription')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'insurance')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'repayment')!,
+      CATEGORY_BY_KEY.subscription,
+      CATEGORY_BY_KEY.insurance,
+      CATEGORY_BY_KEY.repayment,
     ],
   },
   {
     key: 'wellbeing',
     label: 'Bien-être',
-    categories: [
-      BUDGET_CATEGORIES.find((c) => c.key === 'health')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'leisure')!,
-    ],
+    categories: [CATEGORY_BY_KEY.health, CATEGORY_BY_KEY.leisure],
   },
   {
     key: 'misc',
     label: 'Divers',
-    categories: [
-      BUDGET_CATEGORIES.find((c) => c.key === 'envelope')!,
-      BUDGET_CATEGORIES.find((c) => c.key === 'other')!,
-    ],
+    categories: [CATEGORY_BY_KEY.envelope, CATEGORY_BY_KEY.other],
   },
 ];
 
