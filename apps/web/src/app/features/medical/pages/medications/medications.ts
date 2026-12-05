@@ -6,6 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { lastValueFrom, switchMap } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -42,6 +43,7 @@ const DAY_LABELS = [
     MedicationStockBar,
     Icon,
     TranslocoPipe,
+    DecimalPipe,
   ],
   host: { class: 'block space-y-6' },
   template: `
@@ -141,7 +143,11 @@ const DAY_LABELS = [
                 >
                   {{
                     'medical.medication.stockUnits'
-                      | transloco: { remaining: med.remainingQuantity, total: med.quantity }
+                      | transloco
+                        : {
+                            remaining: med.remainingQuantity | number: '1.0-2',
+                            total: med.quantity,
+                          }
                   }}
                 </dd>
               </div>
@@ -149,7 +155,8 @@ const DAY_LABELS = [
                 <dt class="text-text-muted">{{ 'medical.medication.consumed' | transloco }}</dt>
                 <dd class="font-mono text-ib-orange">
                   {{
-                    'medical.medication.consumedUnits' | transloco: { value: med.consumedQuantity }
+                    'medical.medication.consumedUnits'
+                      | transloco: { value: med.consumedQuantity | number: '1.0-2' }
                   }}
                 </dd>
               </div>

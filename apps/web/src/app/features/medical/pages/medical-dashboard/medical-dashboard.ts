@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { lastValueFrom } from 'rxjs';
@@ -28,7 +28,7 @@ const DAY_SHORT = ['D', 'L', 'M', 'Me', 'J', 'V', 'S'];
 @Component({
   selector: 'app-medical-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, MedicationStockBar, Icon, TranslocoPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink, MedicationStockBar, Icon, TranslocoPipe],
   host: { class: 'block space-y-6' },
   template: `
     <header>
@@ -92,7 +92,7 @@ const DAY_SHORT = ['D', 'L', 'M', 'Me', 'J', 'V', 'S'];
       </a>
 
       <nav
-        class="grid grid-cols-3 gap-3"
+        class="grid grid-cols-1 gap-3 sm:grid-cols-3"
         [attr.aria-label]="'medical.dashboard.quickNavLabel' | transloco"
       >
         <a
@@ -347,7 +347,7 @@ const DAY_SHORT = ['D', 'L', 'M', 'Me', 'J', 'V', 'S'];
                               'medical.dashboard.stockSummary'
                                 | transloco
                                   : {
-                                      remaining: med.remainingQuantity,
+                                      remaining: med.remainingQuantity | number: '1.0-2',
                                       total: med.quantity,
                                       date: med.estimatedRunOut,
                                     }

@@ -50,4 +50,22 @@ describe('computeMedicationStock', () => {
     expect(s.isLow).toBe(false);
     expect(s.estimatedRunOut).toContain('5 octobre 2026');
   });
+  it('dose décimale : le stock affiché n’a pas de bruit flottant (2.3000000000000007)', () => {
+    // 0,1/jour depuis le 06/08 → 41 prises → 4,1 consommé, 15,9 restants (et non 15.899999…).
+    const s = computeMedicationStock(
+      med({ quantity: 20, dailyRate: 0.1, startDate: '2026-08-06' }),
+      NOW,
+    );
+    expect(s.consumedQuantity).toBe(4.1);
+    expect(s.remainingQuantity).toBe(15.9);
+  });
+
+  it('dose décimale : la rupture ne compte pas un jour de trop (1 unité à 0,1/jour = 10 jours)', () => {
+    const s = computeMedicationStock(
+      med({ quantity: 1, dailyRate: 0.1, startDate: '2026-09-16', alertDaysBefore: 0 }),
+      NOW,
+    );
+    expect(s.takeDaysRemaining).toBe(10);
+    expect(s.daysRemaining).toBe(10);
+  });
 });

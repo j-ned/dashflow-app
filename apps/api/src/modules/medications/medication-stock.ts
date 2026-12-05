@@ -57,8 +57,12 @@ export function computeMedicationStock(
   return projectStock(med, today0);
 }
 
+// `daily_rate` est un numeric(5,2) : on compte en centièmes d'unité pour que 0,1 × 41 vaille 4,1
+// et que 1 − 10 × 0,1 tombe pile à 0 (sinon un jour de rupture en trop). Règle identique au front.
+const toHundredths = (units: number): number => Math.round(units * 100);
+
 function projectStock(med: StockInput, today: Date): StockProjection {
-  const dailyRate = Number(med.dailyRate);
+  const dailyRateH = toHundredths(Number(med.dailyRate));
   const skipDays = skipDaysOf(med.skipDays);
   const activeDaysPerWeek = 7 - skipDays.length;
   const [y, m, d] = med.startDate.split('-').map(Number);
@@ -66,10 +70,12 @@ function projectStock(med: StockInput, today: Date): StockProjection {
 
   const activeDaysSinceStart =
     startDate < today ? countActiveDays(startDate, today, skipDays) : 0;
-  const consumed = Math.min(med.quantity, activeDaysSinceStart * dailyRate);
-  const remainingQuantity = Math.max(0, med.quantity - consumed);
+  const quantityH = toHundredths(med.quantity);
+  const consumedH = Math.min(quantityH, activeDaysSinceStart * dailyRateH);
+  const remainingH = Math.max(0, quantityH - consumedH);
+  const remainingQuantity = remainingH / 100;
 
-  if (!(dailyRate > 0) || activeDaysPerWeek <= 0) {
+  if (!(dailyRateH > 0) || activeDaysPerWeek <= 0) {
     return {
       remainingQuantity,
       daysRemaining: 0,
@@ -77,7 +83,7 @@ function projectStock(med: StockInput, today: Date): StockProjection {
       isLow: false,
     };
   }
-  if (remainingQuantity <= 0) {
+  if (remainingH <= 0) {
     return {
       remainingQuantity: 0,
       daysRemaining: 0,
@@ -92,10 +98,10 @@ function projectStock(med: StockInput, today: Date): StockProjection {
   let daysRemaining = Math.round(
     (cursor.getTime() - today.getTime()) / 86_400_000,
   );
-  let stock = remainingQuantity;
+  let stock = remainingH;
   let projected = 0;
   while (stock > 0 && projected < MAX_PROJECTION_DAYS) {
-    if (!skipDays.includes(cursor.getDay())) stock -= dailyRate;
+    if (!skipDays.includes(cursor.getDay())) stock -= dailyRateH;
     projected++;
     if (stock > 0) cursor.setDate(cursor.getDate() + 1);
   }

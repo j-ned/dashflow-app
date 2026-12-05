@@ -10,6 +10,10 @@ function countActiveDays(from: Date, to: Date, skipDays: number[]): number {
   return count;
 }
 
+// `daily_rate` est un numeric(5,2) : on compte en centièmes d'unité pour que 0,1 × 41 vaille 4,1
+// et que 1 − 10 × 0,1 tombe pile à 0 (sinon un jour de rupture en trop). Règle identique côté serveur.
+const toHundredths = (units: number): number => Math.round(units * 100);
+
 export function computeMedicationStock(med: Medication, now = new Date()): MedicationWithStock {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startDate = new Date(med.startDate);
@@ -18,8 +22,10 @@ export function computeMedicationStock(med: Medication, now = new Date()): Medic
   // Consumed since startDate (0 if start is in the future)
   const activeDaysSinceStart =
     startDate < today ? countActiveDays(startDate, today, med.skipDays) : 0;
-  const consumedQuantity = Math.min(med.quantity, activeDaysSinceStart * med.dailyRate);
-  const remainingQuantity = Math.max(0, med.quantity - consumedQuantity);
+  const quantityH = toHundredths(med.quantity);
+  const dailyRateH = toHundredths(med.dailyRate);
+  const consumedH = Math.min(quantityH, activeDaysSinceStart * dailyRateH);
+  const remainingH = Math.max(0, quantityH - consumedH);
 
   // Projection depuis aujourd'hui, ou depuis le début du traitement s'il est à venir : un
   // traitement qui commence dans un mois ne peut pas être « à sec dans 3 jours ». Règle
@@ -28,12 +34,12 @@ export function computeMedicationStock(med: Medication, now = new Date()): Medic
   let daysRemaining = Math.round((runOutDate.getTime() - today.getTime()) / 86_400_000);
   let takeDaysRemaining = 0;
 
-  if (med.dailyRate > 0 && activeDaysPerWeek > 0 && remainingQuantity > 0) {
-    let stock = remainingQuantity;
+  if (dailyRateH > 0 && activeDaysPerWeek > 0 && remainingH > 0) {
+    let stock = remainingH;
     while (stock > 0) {
       const dayOfWeek = runOutDate.getDay();
       if (!med.skipDays.includes(dayOfWeek)) {
-        stock -= med.dailyRate;
+        stock -= dailyRateH;
         takeDaysRemaining++;
       }
       daysRemaining++;
@@ -47,8 +53,8 @@ export function computeMedicationStock(med: Medication, now = new Date()): Medic
 
   return {
     ...med,
-    consumedQuantity,
-    remainingQuantity,
+    consumedQuantity: consumedH / 100,
+    remainingQuantity: remainingH / 100,
     daysRemaining,
     takeDaysRemaining,
     restDaysRemaining,
