@@ -34,11 +34,18 @@ describe('parseDate', () => {
   it('MM/DD/YYYY', () => {
     expect(parseDate('06/01/2026', 'MM/DD/YYYY')).toBe('2026-06-01');
   });
+  it('YYYY-MM-DD : ignore une heure accolée à la date', () => {
+    expect(parseDate('2026-06-01 10:00', 'YYYY-MM-DD')).toBe('2026-06-01');
+  });
   it.each([
     ['', 'DD/MM/YYYY'],
+    ['', 'YYYY-MM-DD'],
     ['2026', 'MM/DD/YYYY'],
-  ] as const)('date sans jour ni mois (%j, %s) : lève une erreur', (raw, format) => {
-    expect(() => parseDate(raw, format)).toThrow();
+    ['Solde au', 'DD/MM/YYYY'],
+    ['31/02/2026', 'DD/MM/YYYY'],
+    ['2026-13-01', 'YYYY-MM-DD'],
+  ] as const)('date absente ou impossible (%j, %s) : null', (raw, format) => {
+    expect(parseDate(raw, format)).toBeNull();
   });
 });
 
@@ -54,10 +61,13 @@ describe('mapRows', () => {
       amountMode: { kind: 'signed', col: 2 },
       dateFormat: 'DD/MM/YYYY',
     });
-    expect(out).toEqual([
-      { date: '2026-06-01', label: 'Courses', amount: 42.5, direction: 'expense' },
-      { date: '2026-06-28', label: 'Salaire', amount: 2850, direction: 'income' },
-    ]);
+    expect(out).toEqual({
+      transactions: [
+        { date: '2026-06-01', label: 'Courses', amount: 42.5, direction: 'expense' },
+        { date: '2026-06-28', label: 'Salaire', amount: 2850, direction: 'income' },
+      ],
+      skipped: 0,
+    });
   });
   it('débit/crédit séparés', () => {
     const dc = [
@@ -70,17 +80,20 @@ describe('mapRows', () => {
       amountMode: { kind: 'debitCredit', debitCol: 2, creditCol: 3 },
       dateFormat: 'DD/MM/YYYY',
     });
-    expect(out[0]).toEqual({
-      date: '2026-06-01',
-      label: 'Courses',
-      amount: 42.5,
-      direction: 'expense',
+    expect(out.transactions).toEqual([
+      { date: '2026-06-01', label: 'Courses', amount: 42.5, direction: 'expense' },
+      { date: '2026-06-28', label: 'Salaire', amount: 2850, direction: 'income' },
+    ]);
+  });
+  it('ligne sans date lisible (total, solde) : écartée et comptée, les autres importées', () => {
+    const withTotal = [...rows, ['', 'Solde au 30/06', '1234,56'], ['31/02/2026', 'Erreur', '-1']];
+    const out = mapRows(withTotal, {
+      dateCol: 0,
+      labelCol: 1,
+      amountMode: { kind: 'signed', col: 2 },
+      dateFormat: 'DD/MM/YYYY',
     });
-    expect(out[1]).toEqual({
-      date: '2026-06-28',
-      label: 'Salaire',
-      amount: 2850,
-      direction: 'income',
-    });
+    expect(out.transactions.map((t) => t.label)).toEqual(['Courses', 'Salaire']);
+    expect(out.skipped).toBe(2);
   });
 });

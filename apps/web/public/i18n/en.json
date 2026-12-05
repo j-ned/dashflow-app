@@ -1437,6 +1437,7 @@
         "duplicate": "duplicate",
         "selected": "selected",
         "readError": "Could not read the file",
+        "skipped": "{{count}} row(s) skipped: missing or unreadable date (total or balance line…)",
         "confirm": "Import {{count}} transactions"
       },
       "directionLabel": "Movement type",

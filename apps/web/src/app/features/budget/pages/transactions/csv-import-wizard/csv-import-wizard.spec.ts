@@ -55,3 +55,52 @@ describe('CsvImportWizard', () => {
     expect(cmp.toImport().length).toBe(1);
   });
 });
+
+describe('CsvImportWizard : relevé avec une ligne sans date', () => {
+  it('passe à la vérification sans la ligne de solde et dit combien de lignes sont écartées', async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: {
+            fr: {
+              'budget.transactions.import.preview': 'Aperçu',
+              'budget.transactions.import.skipped': '{{count}} ligne(s) écartée(s)',
+            },
+          },
+          translocoConfig: { availableLangs: ['fr'], defaultLang: 'fr' },
+          preloadLangs: true,
+        }),
+      ],
+      providers: [
+        provideHttpClient(),
+        { provide: AccountTransactionGateway, useValue: { createBatch: () => of([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(CsvImportWizard);
+    fixture.componentRef.setInput('accountId', 'a');
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+
+    const input = host.querySelector<HTMLInputElement>('#csv-import-file');
+    if (!input) throw new Error('champ fichier absent');
+    const csv = 'Date;Libellé;Montant\n01/06/2026;Courses;-42,50\n;Solde au 30/06;1234,56\n';
+    Object.defineProperty(input, 'files', { value: [new File([csv], 'releve.csv')] });
+    input.dispatchEvent(new Event('change'));
+
+    const preview = await vi.waitFor(() => {
+      fixture.detectChanges();
+      const button = [...host.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Aperçu',
+      );
+      if (!button) throw new Error('étape 2 pas encore affichée');
+      return button;
+    });
+    preview.click();
+    await fixture.whenStable();
+
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(host.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      '1 ligne(s) écartée(s)',
+    );
+  });
+});
