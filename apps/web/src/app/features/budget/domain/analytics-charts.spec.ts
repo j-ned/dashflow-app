@@ -8,6 +8,7 @@ import {
 import { SalaryArchive } from './models/salary-archive.model';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { Envelope } from './models/envelope.model';
+import { itemAt } from '@shared/testing/item-at';
 
 const arch = (p: Partial<SalaryArchive>): SalaryArchive => ({
   id: 'a',
@@ -95,7 +96,7 @@ describe('envelopeForecastSeries', () => {
     });
     expect(series[0]).toEqual({ monthOffset: 0, value: 100 });
     expect(series.length).toBe(7);
-    expect(series[6].value).toBe(400);
+    expect(itemAt(series, 6).value).toBe(400);
   });
   it('vide si aucune enveloppe avec cible', () => {
     expect(

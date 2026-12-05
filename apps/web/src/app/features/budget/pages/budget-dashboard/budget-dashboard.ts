@@ -108,9 +108,10 @@ export class BudgetDashboard {
       const tryObserve = () => {
         const el = host.querySelector('[data-dash-ref]');
         if (!el) return false;
-        const ro = new ResizeObserver(([entry]) =>
-          this.dashRefCardHeight.set(entry.borderBoxSize[0].blockSize),
-        );
+        const ro = new ResizeObserver(([entry]) => {
+          const box = entry?.borderBoxSize[0];
+          if (box) this.dashRefCardHeight.set(box.blockSize);
+        });
         ro.observe(el);
         return true;
       };

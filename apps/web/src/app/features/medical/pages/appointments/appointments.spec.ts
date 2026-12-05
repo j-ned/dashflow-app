@@ -11,6 +11,7 @@ import { Appointment, AppointmentStatus } from '../../domain/models/appointment.
 import { Patient } from '../../domain/models/patient.model';
 import { Practitioner } from '../../domain/models/practitioner.model';
 import { Appointments } from './appointments';
+import { itemAt } from '@shared/testing/item-at';
 
 const APPOINTMENT: Appointment = {
   id: 'a1',
@@ -264,12 +265,12 @@ describe('Appointments', () => {
     const { fixture, cmp } = make();
     await fixture.whenStable();
 
-    const [group] = cmp.groups();
+    const group = itemAt(cmp.groups(), 0);
 
-    expect(group.rows[0].appointment).toBe(APPOINTMENT);
-    expect(Object.keys(group.rows[0].appointment)).not.toContain('patientName');
-    expect(group.rows[0].patientName).toBe('Jean Valjean');
-    expect(group.rows[0].practitionerName).toBe('Dr House');
+    expect(itemAt(group.rows, 0).appointment).toBe(APPOINTMENT);
+    expect(Object.keys(itemAt(group.rows, 0).appointment)).not.toContain('patientName');
+    expect(itemAt(group.rows, 0).patientName).toBe('Jean Valjean');
+    expect(itemAt(group.rows, 0).practitionerName).toBe('Dr House');
   });
 
   it('patientName : id connu → "prénom nom"', () => {

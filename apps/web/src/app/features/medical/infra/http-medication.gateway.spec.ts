@@ -18,6 +18,12 @@ async function waitForRequest(http: HttpTestingController, method: string, url: 
   throw new Error(`Aucune requête ${method} ${url}`);
 }
 
+/** Blob chiffré d'un corps de requête : son absence fait échouer le test au lieu de déchiffrer `undefined`. */
+function encryptedBody(body: ApiRow): string {
+  if (body.encryptedData === undefined) throw new Error('Corps de requête sans encryptedData');
+  return body.encryptedData;
+}
+
 describe('HttpMedicationGateway', () => {
   let gateway: HttpMedicationGateway;
   let httpController: HttpTestingController;
@@ -163,7 +169,7 @@ describe('HttpMedicationGateway', () => {
     const body = req.request.body as ApiRow;
     expect(body['quantity']).toBeUndefined();
     const plain = await decryptEntity<Medication>(
-      { id: 'med-1', encryptedData: body.encryptedData },
+      { id: 'med-1', encryptedData: encryptedBody(body) },
       key,
     );
     expect(plain.quantity).toBe(50);

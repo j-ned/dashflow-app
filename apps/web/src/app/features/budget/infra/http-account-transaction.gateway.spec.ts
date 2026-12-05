@@ -7,13 +7,14 @@ import { environment } from '@env/environment';
 import { CryptoStore } from '@core/services/crypto/crypto.store';
 import { encryptEntity } from '@core/services/crypto/entity-crypto';
 import { HttpAccountTransactionGateway } from './http-account-transaction.gateway';
+import { itemAt } from '@shared/testing/item-at';
 
 const BASE = environment.apiUrl;
 
 async function waitForRequest(httpMock: HttpTestingController, url: string, tries = 50) {
   for (let i = 0; i < tries; i++) {
     const reqs = httpMock.match(url);
-    if (reqs.length === 1) return reqs[0];
+    if (reqs.length === 1) return itemAt(reqs, 0);
     if (reqs.length > 1) throw new Error(`multiple requests for ${url}`);
     await new Promise((r) => setTimeout(r, 0));
   }

@@ -8,6 +8,7 @@ import { Transactions } from './transactions';
 import { AccountTransactionGateway } from '../../domain/gateways/account-transaction.gateway';
 import { BankAccountGateway } from '../../domain/gateways/bank-account.gateway';
 import { RecurringEntryGateway } from '../../domain/gateways/recurring-entry.gateway';
+import { itemAt, valueAt } from '@shared/testing/item-at';
 
 // Récurrences connues du relevé : sert à nommer les opérations qu'elles ont générées.
 const ENTRIES = [{ id: 'rent', label: 'Loyer' }];
@@ -209,7 +210,7 @@ describe('Transactions page', () => {
         undefined,
         expect.objectContaining({ duration: 6000 }),
       );
-      const { action } = toaster.success.mock.calls[0][2] as {
+      const { action } = itemAt(toaster.success.mock.calls, 0)[2] as {
         action: { labelKey: string; run: () => void };
       };
       expect(action.labelKey).toBe('shared.toast.undo');
@@ -334,7 +335,7 @@ describe('Transactions page', () => {
         await fixture.whenStable();
 
         cmp.removeTransaction('may');
-        (toaster.success.mock.calls[0][2] as { action: { run: () => void } }).action.run();
+        (itemAt(toaster.success.mock.calls, 0)[2] as { action: { run: () => void } }).action.run();
 
         expect(updateEntry).toHaveBeenLastCalledWith('rent', { ...rentData, skippedMonths: [] });
       });
@@ -357,7 +358,7 @@ describe('Transactions page', () => {
       await fixture.whenStable();
 
       cmp.removeTransaction('t1');
-      (toaster.success.mock.calls[0][2] as { action: { run: () => void } }).action.run();
+      (itemAt(toaster.success.mock.calls, 0)[2] as { action: { run: () => void } }).action.run();
 
       expect(toaster.error).toHaveBeenCalledWith('budget.transactions.feedback.restoreFailed');
     });
@@ -427,10 +428,10 @@ describe('Transactions : nom des opérations', () => {
       tx('bare', {}),
       tx('orphan', { recurringEntryId: 'supprimee', note: 'auto' }),
     ]);
-    expect(byId['noted'].title).toBe('Ajustement : écart avec la banque');
-    expect(byId['bare'].title).not.toBe('');
+    expect(valueAt(byId, 'noted').title).toBe('Ajustement : écart avec la banque');
+    expect(valueAt(byId, 'bare').title).not.toBe('');
     // Récurrence supprimée depuis : on n'affiche pas le mot technique « auto » comme un libellé.
-    expect(byId['orphan'].title).toBe(byId['bare'].title);
-    expect(byId['orphan'].auto).toBe(true);
+    expect(valueAt(byId, 'orphan').title).toBe(valueAt(byId, 'bare').title);
+    expect(valueAt(byId, 'orphan').auto).toBe(true);
   });
 });

@@ -11,6 +11,7 @@ import { Loan } from '../../domain/models/loan.model';
 import { Member } from '../../domain/models/member.model';
 import { RecurringEntry } from '../../domain/models/recurring-entry.model';
 import { BudgetDashboard } from './budget-dashboard';
+import { itemAt } from '@shared/testing/item-at';
 
 const entry = (p: Partial<RecurringEntry>): RecurringEntry => ({
   id: 'x',
@@ -140,7 +141,7 @@ describe('BudgetDashboard : caractérisation memberSummaries', () => {
     });
 
     expect(summaries).toHaveLength(1);
-    const s = summaries[0];
+    const s = itemAt(summaries, 0);
     expect(s.id).toBe('m1');
     expect(s.totalIncome).toBe(2000);
     expect(s.monthlyExpenses.map((e) => e.id)).toEqual(['e3', 'e2']);
@@ -190,9 +191,9 @@ describe('BudgetDashboard : caractérisation memberSummaries', () => {
     });
 
     expect(summaries).toHaveLength(3);
-    expect(summaries[0].id).toBeNull();
-    expect(summaries[0].totalMonthlyExpenses).toBe(50);
-    expect(summaries[0].envelopes).toHaveLength(1);
+    expect(itemAt(summaries, 0).id).toBeNull();
+    expect(itemAt(summaries, 0).totalMonthlyExpenses).toBe(50);
+    expect(itemAt(summaries, 0).envelopes).toHaveLength(1);
     const alice = summaries.find((s) => s.id === 'm1')!;
     expect(alice).toBeDefined();
     expect(alice.totalIncome).toBe(2000);

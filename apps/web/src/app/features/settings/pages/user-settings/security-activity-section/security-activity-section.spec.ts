@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthStore } from '@features/auth/auth.store';
 import { SecurityEvent } from '@features/auth/domain/models/security-event.model';
 import { formatWhen, SecurityActivitySection } from './security-activity-section';
+import { itemAt } from '@shared/testing/item-at';
 
 const EVENTS: SecurityEvent[] = [
   {
@@ -46,12 +47,12 @@ describe('SecurityActivitySection', () => {
     const cmp = fixture.componentInstance as unknown as Cmp;
     const rows = cmp.rows();
     expect(rows).toHaveLength(3);
-    expect(rows[0].attention).toBe(true);
-    expect(rows[0].where).toBe('Firefox · Linux · 203.0.113.7');
-    expect(rows[1].attention).toBe(false);
-    expect(rows[1].where).toBe('');
+    expect(itemAt(rows, 0).attention).toBe(true);
+    expect(itemAt(rows, 0).where).toBe('Firefox · Linux · 203.0.113.7');
+    expect(itemAt(rows, 1).attention).toBe(false);
+    expect(itemAt(rows, 1).where).toBe('');
     // Type inconnu du front : libellé générique, pas de crash.
-    expect(rows[2].label).toContain('unknown');
+    expect(itemAt(rows, 2).label).toContain('unknown');
     expect(
       fixture.nativeElement.querySelectorAll('[data-testid="security-activity-list"] li'),
     ).toHaveLength(3);

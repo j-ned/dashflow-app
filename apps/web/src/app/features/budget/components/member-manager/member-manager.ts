@@ -18,6 +18,7 @@ import { ApiError } from '@core/services/api/api-client';
 import { MemberGateway } from '../../domain/gateways/member.gateway';
 import { Member } from '../../domain/models/member.model';
 import { MEMBER_PALETTE } from '../../domain/member-map';
+import { cyclicAt } from '@shared/utils/cyclic-at';
 
 @Component({
   selector: 'app-member-manager',
@@ -146,7 +147,7 @@ export class MemberManager {
   }
 
   protected color(index: number): string {
-    return MEMBER_PALETTE[index % MEMBER_PALETTE.length];
+    return cyclicAt(MEMBER_PALETTE, index);
   }
 
   protected startEdit(member: Member): void {

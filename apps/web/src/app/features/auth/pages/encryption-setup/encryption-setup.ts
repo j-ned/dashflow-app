@@ -12,7 +12,7 @@ import { RecoveryKeyModal } from '../../components/recovery-key-modal/recovery-k
 import { EncryptionPassphraseModal } from '../../components/encryption-passphrase-modal/encryption-passphrase-modal';
 import { ConfirmPasswordModal } from '../../components/confirm-password-modal/confirm-password-modal';
 
-const CLEARTEXT_KEYS: Record<string, readonly string[]> = {
+const CLEARTEXT_KEYS: Readonly<Record<EncryptedTable, readonly string[]>> = {
   bankAccounts: ['id', 'userId', 'createdAt'],
   // Miroir de http-account-transaction.gateway.ts : ce qui reste en clair pour le tri/les FK.
   accountTransactions: [
@@ -39,7 +39,7 @@ const CLEARTEXT_KEYS: Record<string, readonly string[]> = {
   documents: ['id', 'userId', 'patientId', 'practitionerId', 'createdAt'],
 };
 
-const API_PATHS: Record<string, string> = {
+const API_PATHS = {
   bankAccounts: '/bank-accounts',
   accountTransactions: '/transactions/all',
   envelopes: '/envelopes',
@@ -54,7 +54,13 @@ const API_PATHS: Record<string, string> = {
   prescriptions: '/prescriptions',
   medications: '/medications',
   documents: '/documents',
-};
+} as const satisfies Record<string, string>;
+
+type EncryptedTable = keyof typeof API_PATHS;
+
+function isEncryptedTable(name: string): name is EncryptedTable {
+  return Object.hasOwn(API_PATHS, name);
+}
 
 @Component({
   selector: 'app-encryption-setup',
@@ -283,7 +289,7 @@ export class EncryptionSetup {
         return;
       }
 
-      const tableNames = Object.keys(API_PATHS);
+      const tableNames = Object.keys(API_PATHS).filter(isEncryptedTable);
       const encryptedData: Record<string, { id: string; encryptedData: string }[]> = {};
 
       let completed = 0;

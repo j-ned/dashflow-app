@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { describe, expect, it, vi } from 'vitest';
 import { ToastContainer, Toaster } from './toast';
+import { itemAt } from '@shared/testing/item-at';
 
 function mount() {
   TestBed.configureTestingModule({
@@ -42,6 +43,6 @@ describe('Toaster : action', () => {
     actionButton()?.click();
 
     expect(run).toHaveBeenCalledTimes(1);
-    expect(toaster.toasts()[0].leaving).toBe(true);
+    expect(itemAt(toaster.toasts(), 0).leaving).toBe(true);
   });
 });

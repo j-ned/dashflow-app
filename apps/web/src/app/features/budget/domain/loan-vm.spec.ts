@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Loan } from './models/loan.model';
 import { LoanTransaction } from './models/loan-transaction.model';
 import { HistoryEntry, buildLoanHistories, buildLoanVMs } from './loan-vm';
+import { itemAt } from '@shared/testing/item-at';
 
 function loan(over: Partial<Loan> = {}): Loan {
   return {
@@ -34,8 +35,8 @@ describe('buildLoanHistories', () => {
     );
     const entries = result.get('l1')!;
     expect(entries.map((e) => e.tx.id)).toEqual(['recent', 'old']);
-    expect(entries[0].balanceAfter).toBe(600);
-    expect(entries[1].balanceAfter).toBe(900);
+    expect(itemAt(entries, 0).balanceAfter).toBe(600);
+    expect(itemAt(entries, 1).balanceAfter).toBe(900);
   });
 
   it('exclut les transactions à montant 0', () => {
@@ -114,8 +115,8 @@ describe('buildLoanVMs', () => {
   it('calcule repaid et pct, et injecte les entries depuis la map', () => {
     const histories = new Map<string, HistoryEntry[]>([['l1', [{ tx: tx(), balanceAfter: 600 }]]]);
     const vms = buildLoanVMs([loan({ id: 'l1', amount: 1000, remaining: 600 })], histories, OPTS);
-    expect(vms[0].repaid).toBe(400);
-    expect(vms[0].pct).toBe(40);
-    expect(vms[0].entries).toHaveLength(1);
+    expect(itemAt(vms, 0).repaid).toBe(400);
+    expect(itemAt(vms, 0).pct).toBe(40);
+    expect(itemAt(vms, 0).entries).toHaveLength(1);
   });
 });

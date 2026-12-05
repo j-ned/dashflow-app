@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Celebration } from './celebration';
+import { itemAt } from '@shared/testing/item-at';
 
 function stubReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -24,7 +25,7 @@ describe('Celebration', () => {
     expect(svc.runs().length).toBe(0);
     svc.celebrate();
     expect(svc.runs().length).toBe(1);
-    expect(svc.runs()[0].particles.length).toBeGreaterThan(0);
+    expect(itemAt(svc.runs(), 0).particles.length).toBeGreaterThan(0);
   });
 
   it('respecte prefers-reduced-motion (no-op)', () => {

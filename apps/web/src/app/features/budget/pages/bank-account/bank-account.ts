@@ -1,3 +1,4 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -64,6 +65,7 @@ import { BankTodoPanel } from './bank-todo-panel/bank-todo-panel';
 import { BankAddMenu } from './bank-add-menu/bank-add-menu';
 import { BankIncomeInbox } from './bank-income-inbox/bank-income-inbox';
 import { TabList, type TabItem } from '@shared/components/tab-list/tab-list';
+import { cyclicAt } from '@shared/utils/cyclic-at';
 
 const PALETTE = [
   'var(--color-ib-blue)',
@@ -517,7 +519,7 @@ export class BankAccount {
   });
 
   private _shortDate(iso: string): string {
-    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+    const [y, m, d] = isoDateParts(iso);
     return new Date(y, m - 1, d).toLocaleDateString(
       this._i18n.getActiveLang() === 'en' ? 'en-US' : 'fr-FR',
       { day: 'numeric', month: 'short' },
@@ -1053,21 +1055,20 @@ export class BankAccount {
   protected readonly memberMap = computed(() => {
     const map = new Map<string, { name: string; color: string }>();
     const members = this.store.members();
-    for (let i = 0; i < members.length; i++) {
-      const m = members[i];
+    members.forEach((m, i) => {
       map.set(m.id, {
         name: `${m.firstName} ${m.lastName}`,
-        color: PALETTE[(i + 3) % PALETTE.length],
+        color: cyclicAt(PALETTE, i + 3),
       });
-    }
+    });
     return map;
   });
 
   protected readonly decoratedAccounts = computed(() =>
     this.store.accounts().map((account, i) => ({
       account,
-      color: PALETTE[i % PALETTE.length],
-      dot: PALETTE[(i + 3) % PALETTE.length],
+      color: cyclicAt(PALETTE, i),
+      dot: cyclicAt(PALETTE, i + 3),
     })),
   );
 
@@ -1085,7 +1086,7 @@ export class BankAccount {
   }
 
   private shiftMonth(delta: number) {
-    const [y, m] = this.spendingMonth().split('-').map(Number);
+    const [y, m] = isoDateParts(this.spendingMonth());
     const d = new Date(y, m - 1 + delta, 1);
     this.spendingMonth.set(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }

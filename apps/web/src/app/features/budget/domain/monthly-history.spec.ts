@@ -4,6 +4,7 @@ import { RecurringEntry } from './models/recurring-entry.model';
 import { SalaryArchive } from './models/salary-archive.model';
 import { computeMonthRecords, mergeHistory } from './monthly-history';
 import { salaryArchiveRemaining } from './salary-archive-remaining';
+import { itemAt } from '@shared/testing/item-at';
 
 const CURRENT = '2026-09';
 
@@ -68,7 +69,7 @@ describe('computeMonthRecords', () => {
   ];
 
   it('reconstitue un mois clos : revenu réel, charges fixes, dépenses détaillées', () => {
-    const [august] = computeMonthRecords(AUGUST, ENTRIES, CURRENT);
+    const august = itemAt(computeMonthRecords(AUGUST, ENTRIES, CURRENT), 0);
     expect(august).toMatchObject({
       month: '2026-08',
       origin: 'computed',
@@ -84,14 +85,17 @@ describe('computeMonthRecords', () => {
   });
 
   it('détail des dépenses : jamais de clé technique de catégorie, ni de libellé répété', () => {
-    const [august] = computeMonthRecords(
-      [
-        tx('s', { direction: 'income', amount: 2000, date: '2026-08-01' }),
-        tx('bare', { amount: 20, category: 'other' }),
-        tx('noted', { amount: 30, category: 'food', note: 'Marché' }),
-      ],
-      ENTRIES,
-      CURRENT,
+    const august = itemAt(
+      computeMonthRecords(
+        [
+          tx('s', { direction: 'income', amount: 2000, date: '2026-08-01' }),
+          tx('bare', { amount: 20, category: 'other' }),
+          tx('noted', { amount: 30, category: 'food', note: 'Marché' }),
+        ],
+        ENTRIES,
+        CURRENT,
+      ),
+      0,
     );
     const bare = august.spendings.find((s) => s.amount === 20)!;
     const noted = august.spendings.find((s) => s.amount === 30)!;
@@ -103,7 +107,7 @@ describe('computeMonthRecords', () => {
   });
 
   it('ignore les virements entre ses propres comptes', () => {
-    const [august] = computeMonthRecords(AUGUST, ENTRIES, CURRENT);
+    const august = itemAt(computeMonthRecords(AUGUST, ENTRIES, CURRENT), 0);
     expect(august.totalExpenses + august.totalSpendings).toBeCloseTo(685.25, 2);
   });
 

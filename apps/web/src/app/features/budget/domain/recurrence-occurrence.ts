@@ -1,10 +1,11 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import { RecurringEntry } from './models/recurring-entry.model';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
 /** Nombre de jours du mois 'YYYY-MM'. */
 export function lastDayOfMonth(month: string): number {
-  const [y, m] = month.split('-').map(Number);
+  const [y, m] = isoDateParts(month);
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }
 

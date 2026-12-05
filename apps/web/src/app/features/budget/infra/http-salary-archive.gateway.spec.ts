@@ -13,13 +13,14 @@ import {
 } from '@core/services/crypto/entity-crypto';
 import { decryptFile } from '@core/services/crypto/file-crypto';
 import { SalaryArchive } from '../domain/models/salary-archive.model';
+import { itemAt } from '@shared/testing/item-at';
 
 const BASE = environment.apiUrl;
 
 async function waitForRequest(httpMock: HttpTestingController, url: string, tries = 50) {
   for (let i = 0; i < tries; i++) {
     const reqs = httpMock.match(url);
-    if (reqs.length === 1) return reqs[0];
+    if (reqs.length === 1) return itemAt(reqs, 0);
     if (reqs.length > 1) throw new Error(`multiple requests for ${url}`);
     await new Promise((r) => setTimeout(r, 0));
   }
@@ -75,8 +76,8 @@ describe('HttpSalaryArchiveGateway (compte démo, données en clair)', () => {
     httpController.verify();
 
     const result = await promise;
-    expect(result[0].salary).toBe(2100);
-    expect(typeof result[0].salary).toBe('number');
+    expect(itemAt(result, 0).salary).toBe(2100);
+    expect(typeof itemAt(result, 0).salary).toBe('number');
   });
 });
 

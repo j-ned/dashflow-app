@@ -11,6 +11,15 @@ export function toLocalIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/**
+ * Année, mois (1-12) et jour d'une date `YYYY-MM-DD` ou `YYYY-MM`. Une partie absente vaut `NaN`,
+ * comme `Number(undefined)` : une date incomplète reste invalide au lieu de prendre une valeur.
+ */
+export function isoDateParts(iso: string): readonly [year: number, month: number, day: number] {
+  const [year, month, day] = iso.split('-');
+  return [Number(year), Number(month), Number(day)];
+}
+
 /** Aujourd'hui, en date locale `YYYY-MM-DD`. */
 export function todayIso(): string {
   return toLocalIsoDate(new Date());

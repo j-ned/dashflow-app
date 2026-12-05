@@ -158,7 +158,8 @@ export class BudgetAnalytics {
   private readonly _i18n = inject(TranslocoService);
 
   private formatMonth(m: string): string {
-    const [y, mo] = m.split('-');
+    // split renvoie toujours au moins un élément : la valeur par défaut de l'année ne sert qu'au typage.
+    const [y = '', mo] = m.split('-');
     const monthName = this._i18n.translate(`budget.analytics.monthShort.${Number(mo)}`);
     return `${monthName} ${y.slice(2)}`;
   }

@@ -12,6 +12,7 @@ import { ConfirmService } from '@shared/components/confirm-dialog/confirm-dialog
 import { TranslocoService } from '@jsverse/transloco';
 import { BankAccount } from './bank-account';
 import { toLocalIsoDate } from '../../domain/local-date';
+import { itemAt } from '@shared/testing/item-at';
 
 type Cmp = {
   confirmedBalance: () => number;
@@ -555,8 +556,8 @@ describe("BankAccount : auto-pointage à l'ouverture", () => {
       },
     });
     expect(created).toHaveLength(1);
-    expect(created[0].accountId).toBe('a');
-    expect(created[0].body).toMatchObject({
+    expect(itemAt(created, 0).accountId).toBe('a');
+    expect(itemAt(created, 0).body).toMatchObject({
       amount: 800,
       direction: 'expense',
       recurringEntryId: 'r1',
@@ -664,8 +665,8 @@ describe('BankAccount : virement ponctuel posté immédiatement', () => {
     }) as unknown as PostCmp;
     await cmp._postIfDue({ ...ONE_TIME_PAST, id: 'e-new' });
     expect(created).toHaveLength(1);
-    expect(created[0].accountId).toBe('a');
-    expect(created[0].body).toMatchObject({
+    expect(itemAt(created, 0).accountId).toBe('a');
+    expect(itemAt(created, 0).body).toMatchObject({
       amount: 500,
       direction: 'transfer',
       toAccountId: 'liv',
@@ -713,7 +714,7 @@ describe('BankAccount : virement ponctuel posté immédiatement', () => {
     // Mois dérivé en heure locale, cohérent avec le SUT (currentMonth) → pas de flakiness UTC/local
     const month = toLocalIsoDate(new Date()).slice(0, 7);
     expect(created).toHaveLength(1);
-    expect(created[0].body).toMatchObject({
+    expect(itemAt(created, 0).body).toMatchObject({
       amount: 500,
       direction: 'transfer',
       date: `${month}-01`,

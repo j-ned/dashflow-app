@@ -1,9 +1,10 @@
 import { categoryMeta, CATEGORY_GROUPS, normalizeCategory } from './categories';
+import { itemAt } from '@shared/testing/item-at';
 
 describe('categories taxonomy', () => {
   it('expose des groupes non vides', () => {
     expect(CATEGORY_GROUPS.length).toBeGreaterThan(0);
-    expect(CATEGORY_GROUPS[0].categories.length).toBeGreaterThan(0);
+    expect(itemAt(CATEGORY_GROUPS, 0).categories.length).toBeGreaterThan(0);
   });
 
   it('categoryMeta résout un code connu', () => {

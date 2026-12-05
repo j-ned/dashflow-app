@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as z from 'zod/mini';
 import { normalizeSalaryArchive } from './salary-archive.adapter';
 import { SalaryArchiveSchema } from './schemas/salary-archive.schema';
+import { itemAt } from '@shared/testing/item-at';
 
 const CLEARTEXT_API_ARCHIVE = {
   id: 'sa-1',
@@ -29,8 +30,8 @@ describe('normalizeSalaryArchive', () => {
   it('coerce spendings[].amount string→number', () => {
     const result = normalizeSalaryArchive({ ...CLEARTEXT_API_ARCHIVE } as never);
 
-    expect(result.spendings[0].amount).toBe(12.5);
-    expect(typeof result.spendings[0].amount).toBe('number');
+    expect(itemAt(result.spendings, 0).amount).toBe(12.5);
+    expect(typeof itemAt(result.spendings, 0).amount).toBe('number');
   });
 
   it('préserve des valeurs déjà numériques (compte chiffré, idempotent)', () => {
@@ -47,7 +48,7 @@ describe('normalizeSalaryArchive', () => {
     expect(result.salary).toBe(2100);
     expect(result.totalExpenses).toBe(200);
     expect(result.totalSpendings).toBe(50);
-    expect(result.spendings[0].amount).toBe(12.5);
+    expect(itemAt(result.spendings, 0).amount).toBe(12.5);
   });
 
   it('ramène date/category absents à null et passe le schéma (archives du seed démo)', () => {

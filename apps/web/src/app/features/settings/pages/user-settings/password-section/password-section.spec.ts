@@ -6,6 +6,7 @@ import { AuthEncryptionStore } from '@features/auth/auth-encryption.store';
 import { CryptoStore } from '@core/services/crypto/crypto.store';
 import { Toaster } from '@shared/components/toast/toast';
 import { PasswordSection } from './password-section';
+import { itemAt } from '@shared/testing/item-at';
 
 function mount(
   opts: {
@@ -132,8 +133,8 @@ describe('PasswordSection : changePassword 3 voies', () => {
       'ancien-motdepasse',
       'nouveau-motdepasse',
     );
-    expect(unlockWithPassword.mock.invocationCallOrder[0]).toBeLessThan(
-      updatePasswordWithReWrap.mock.invocationCallOrder[0],
+    expect(itemAt(unlockWithPassword.mock.invocationCallOrder, 0)).toBeLessThan(
+      itemAt(updatePasswordWithReWrap.mock.invocationCallOrder, 0),
     );
   });
 });

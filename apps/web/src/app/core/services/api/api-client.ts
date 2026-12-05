@@ -6,7 +6,12 @@ import { environment } from '@env/environment';
 type QueryParams = Record<string, string | number | boolean>;
 
 /** Forme normalisée des erreurs renvoyées par ApiClient (cf. handleError). */
-export type ApiError = { status: number; message: string; code?: string; details?: unknown };
+export type ApiError = {
+  status: number;
+  message: string;
+  code?: string | undefined;
+  details?: unknown;
+};
 
 /** En-tête posé par le backend quand une liste a une page suivante (pagination par curseur). */
 export const NEXT_CURSOR_HEADER = 'X-Next-Cursor';
@@ -29,9 +34,9 @@ export class ApiClient {
   private readonly baseUrl = environment.apiUrl;
 
   get<T>(path: string, params?: QueryParams): Observable<T> {
-    const httpParams = params ? this.toHttpParams(params) : undefined;
+    const options = params ? { params: this.toHttpParams(params) } : {};
     return this.http
-      .get<T>(`${this.baseUrl}${path}`, { params: httpParams })
+      .get<T>(`${this.baseUrl}${path}`, options)
       .pipe(catchError((e) => this.handleError(e)));
   }
 

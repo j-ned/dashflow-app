@@ -1,4 +1,14 @@
-import { toLocalIsoDate, todayIso } from './local-date';
+import { isoDateParts, toLocalIsoDate, todayIso } from './local-date';
+
+describe('isoDateParts', () => {
+  it.each([
+    ['2026-09-05', [2026, 9, 5]],
+    ['2026-12', [2026, 12, NaN]],
+    ['', [0, NaN, NaN]],
+  ] as const)('%j → %j (une partie absente vaut NaN, comme Number(undefined))', (iso, parts) => {
+    expect(isoDateParts(iso)).toEqual(parts);
+  });
+});
 
 describe('local-date', () => {
   afterEach(() => vi.useRealTimers());

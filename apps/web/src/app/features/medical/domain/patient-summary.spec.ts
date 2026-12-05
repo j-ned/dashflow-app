@@ -4,6 +4,7 @@ import { Appointment } from './models/appointment.model';
 import { Prescription } from './models/prescription.model';
 import { MedicationWithStock } from './models/medication.model';
 import { buildPatientSummary } from './patient-summary';
+import { itemAt } from '@shared/testing/item-at';
 
 const TODAY = '2026-06-07';
 const PAST = '2000-01-01';
@@ -181,9 +182,9 @@ describe('buildPatientSummary', () => {
         NOW,
       );
 
-      expect(summary.medications[0].id).toBe('low');
-      expect(summary.medications[0].isLow).toBe(true);
-      expect(summary.medications[1].isLow).toBe(false);
+      expect(itemAt(summary.medications, 0).id).toBe('low');
+      expect(itemAt(summary.medications, 0).isLow).toBe(true);
+      expect(itemAt(summary.medications, 1).isLow).toBe(false);
       expect(summary.lowStockCount).toBe(1);
     });
 

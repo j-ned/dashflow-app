@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { buildTimelineEvents } from './timeline-builder';
+import { itemAt } from '@shared/testing/item-at';
 
 function re(over: Partial<RecurringEntry>): RecurringEntry {
   return {
@@ -65,7 +66,7 @@ describe('buildTimelineEvents', () => {
       ...BASE,
       outgoingTransfers: [re({ id: 'o', type: 'transfer', toAccountId: 'zzz', label: 'X' })],
     });
-    expect(out[0].label).toBe('→ compte : X');
+    expect(itemAt(out, 0).label).toBe('→ compte : X');
   });
 
   it('tri par cycle de paie (salaire 25 : 25,1,24)', () => {
