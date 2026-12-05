@@ -37,6 +37,13 @@ export class OAuthService {
     >,
   ) {}
 
+  /** Identifiants Google présents : sans eux, le front masque le bouton et les routes redirigent. */
+  isConfigured(): boolean {
+    return Boolean(
+      this.config.GOOGLE_CLIENT_ID && this.config.GOOGLE_CLIENT_SECRET,
+    );
+  }
+
   private google(): GoogleClient {
     const clientId = this.config.GOOGLE_CLIENT_ID;
     const clientSecret = this.config.GOOGLE_CLIENT_SECRET;

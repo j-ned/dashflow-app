@@ -133,7 +133,12 @@ async function setup(
     ),
   };
   const oauth = {
-    createAuthorization: vi.fn(),
+    isConfigured: vi.fn(() => true),
+    createAuthorization: vi.fn(() => ({
+      url: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=cid',
+      state: 'etat',
+      codeVerifier: 'verifier',
+    })),
     fetchGoogleUser: vi.fn().mockResolvedValue({
       googleId: 'google-1',
       email: TEST_USER.email,
@@ -516,5 +521,56 @@ describe('POST /auth/oauth/google/mfa — second facteur après Google', () => {
     expect(statuses).toEqual(Array<number>(10).fill(401));
     expect(blocked.status).toBe(429);
     expect(cookiesOf(blocked).has(SESSION_COOKIE)).toBe(false);
+  });
+});
+
+describe('Google non configuré sur le serveur — jamais de 500, le front sait masquer le bouton', () => {
+  it('GET /status : { enabled: true } quand les identifiants Google sont présents', async () => {
+    const t = await setup(aUser());
+    const res = await t.anonymous('/auth/oauth/google/status');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ enabled: true });
+  });
+
+  it('GET /status : { enabled: false } sans identifiants Google', async () => {
+    const t = await setup(aUser());
+    t.oauth.isConfigured.mockReturnValue(false);
+    const res = await t.anonymous('/auth/oauth/google/status');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ enabled: false });
+  });
+
+  it('GET / configuré : redirige vers Google et pose state + verifier', async () => {
+    const t = await setup(aUser());
+    const res = await t.anonymous('/auth/oauth/google');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toMatch(
+      /^https:\/\/accounts\.google\.com\//,
+    );
+    const cookies = cookiesOf(res);
+    expect(valueOf(cookies.get(OAUTH_STATE_COOKIE))).toBe('etat');
+    expect(valueOf(cookies.get(OAUTH_VERIFIER_COOKIE))).toBe('verifier');
+  });
+
+  it('GET / non configuré : retour à la connexion avec ?error=oauth_unavailable, aucun cookie', async () => {
+    const t = await setup(aUser());
+    t.oauth.isConfigured.mockReturnValue(false);
+    const res = await t.anonymous('/auth/oauth/google');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe(
+      `${FRONT_ORIGIN}/auth/login?error=oauth_unavailable`,
+    );
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(t.oauth.createAuthorization).not.toHaveBeenCalled();
+  });
+
+  it('callback non configuré : ?error=oauth_unavailable, Google jamais interrogé', async () => {
+    const t = await setup(aUser());
+    t.oauth.isConfigured.mockReturnValue(false);
+    const res = await t.callback();
+    expect(res.headers.get('location')).toBe(
+      `${FRONT_ORIGIN}/auth/login?error=oauth_unavailable`,
+    );
+    expect(t.oauth.fetchGoogleUser).not.toHaveBeenCalled();
   });
 });

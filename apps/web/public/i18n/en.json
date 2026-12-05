@@ -90,6 +90,7 @@
         "oauthFailed": "OAuth sign-in error.",
         "oauthExpired": "OAuth session expired, please try again.",
         "oauthNoEmail": "No email retrieved from the provider.",
+        "oauthUnavailable": "Sign-in with Google is not available at the moment.",
         "oauthGeneric": "Sign-in error.",
         "tokenLoginFailed": "Sign-in error.",
         "invalidCredentials": "Invalid email or password.",

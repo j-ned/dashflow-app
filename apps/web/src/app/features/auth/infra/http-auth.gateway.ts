@@ -30,6 +30,11 @@ export class HttpAuthGateway {
     return this.api.get('/auth/me');
   }
 
+  /** Réponse brute de `/auth/oauth/google/status`, à valider par l'appelant. */
+  googleSignInStatus(): Observable<unknown> {
+    return this.api.get('/auth/oauth/google/status');
+  }
+
   // `authKey` / `secret` : jamais le mot de passe. Les stores dérivent la clé d'authentification
   // (deriveAuthKey) avant d'appeler ce gateway ; seul un compte pas encore migré présente encore
   // son mot de passe, le temps d'un login.
