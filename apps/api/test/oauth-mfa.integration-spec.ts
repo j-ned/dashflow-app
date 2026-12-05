@@ -27,6 +27,10 @@ const env = envSchema.parse({
   DATABASE_URL: databaseUrl,
   JWT_SECRET: 'integration-oauth-mfa-secret-at-least-32-chars',
   CORS_ORIGIN: 'http://localhost:4200',
+  // Serveur configuré pour Google (sans identifiants, les routes redirigent vers oauth_unavailable) ;
+  // Google lui-même reste une doublure (fetchGoogleUser), ces valeurs ne partent jamais.
+  GOOGLE_CLIENT_ID: 'integration-client-id',
+  GOOGLE_CLIENT_SECRET: 'integration-client-secret',
 });
 const FRONT = 'http://localhost:4200';
 const cipher = new SecretCipherService(env);
