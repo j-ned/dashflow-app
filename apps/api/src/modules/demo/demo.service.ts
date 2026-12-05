@@ -259,6 +259,15 @@ export class DemoService {
       sql`update appointments set status = 'completed'
           where user_id = ${userId} and status = 'scheduled' and date < ${now}::date`,
     );
+    // Un traitement court du jeu capturé s'épuise en quelques jours : sans ce report, la page
+    // Médicaments du démo n'affiche que des stocks vides. Épuisé (en jours calendaires), il
+    // reprend à mi-parcours. Le chiffré (`encrypted_data`) n'est pas lisible ici : on n'y touche pas.
+    await tx.execute(
+      sql`update medications
+          set start_date = ${now}::date - floor(quantity / daily_rate / 2)::int
+          where user_id = ${userId} and encrypted_data is null
+            and start_date + ceil(quantity / daily_rate)::int <= ${now}::date`,
+    );
     await this.postPreviousMonth(tx, userId, now);
   }
 

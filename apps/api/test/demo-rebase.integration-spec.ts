@@ -5,6 +5,7 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from '../src/db/schema';
 import { DemoService } from '../src/modules/demo/demo.service';
+import { computeMedicationStock } from '../src/modules/medications/medication-stock';
 import { today } from '../src/common/today';
 import type { Env } from '../src/config/env.schema';
 
@@ -70,6 +71,18 @@ describe('DemoService.reset : recalage temporel', () => {
       await client`
         insert into appointments (user_id, patient_id, practitioner_id, date, time, status)
         values (${demoId}, ${patient.id}, ${practitioner.id}, ${addDays(captured, offset)}, '09:30', ${status})`;
+    }
+    // Vu de la capture : un traitement court déjà épuisé (15 à 3/j depuis 40 jours), un traitement
+    // long en cours (90 à 1/j depuis 10 jours).
+    for (const [name, quantity, rate, offset] of [
+      ['Smecta', 15, '3', -40],
+      ['Levothyrox', 90, '1', -10],
+    ] as const) {
+      await client`
+        insert into medications (user_id, patient_id, name, type, dosage, quantity, daily_rate, start_date)
+        values (${demoId}, ${patient.id}, ${name},
+          (select enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'medication_type' limit 1)::medication_type,
+          '1', ${quantity}, ${rate}, ${addDays(captured, offset)})`;
     }
     const [account] = await client<{ id: string }[]>`
       insert into bank_accounts (user_id, name, initial_balance) values (${demoId}, 'Compte joint', 3200) returning id`;
@@ -149,5 +162,44 @@ describe('DemoService.reset : recalage temporel', () => {
     expect(txs[0].date).toBe(
       `${previous}-${String(Math.min(31, lastDay)).padStart(2, '0')}`,
     );
+  });
+
+  it('médicaments : aucun stock à zéro après la réinitialisation, un traitement épuisé reprend à mi-parcours', async () => {
+    if (skipped) return;
+    await new DemoService(db, config).reset();
+
+    const rows = await client<
+      {
+        name: string;
+        quantity: number;
+        dailyRate: string;
+        startDate: string;
+        skipDays: unknown;
+        alertDaysBefore: number;
+      }[]
+    >`
+      select name, quantity, daily_rate as "dailyRate", to_char(start_date, 'YYYY-MM-DD') as "startDate",
+             skip_days as "skipDays", alert_days_before as "alertDaysBefore"
+      from medications where user_id = ${demoId} order by name`;
+    const remaining = rows.map((med) => [
+      med.name,
+      computeMedicationStock(med).remainingQuantity,
+    ]);
+
+    expect({
+      remaining,
+      starts: rows.map((med) => [med.name, med.startDate]),
+    }).toEqual({
+      // Levothyrox : recalé par semaines entières comme avant (100 jours → 98).
+      // Smecta : 5 jours de traitement, repris il y a 2 jours (6 prises), 9 sachets restants.
+      remaining: [
+        ['Levothyrox', 90 - (DAYS_AGO - 98 + 10)],
+        ['Smecta', 9],
+      ],
+      starts: [
+        ['Levothyrox', addDays(captured, -10 + 98)],
+        ['Smecta', addDays(now, -2)],
+      ],
+    });
   });
 });
