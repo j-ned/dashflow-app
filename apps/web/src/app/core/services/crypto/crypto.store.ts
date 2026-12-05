@@ -7,6 +7,7 @@ const PBKDF2_ITERATIONS = 600_000;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 const KEY_BITS = 256;
+const HEX_PATTERN = /^(?:[0-9a-f]{2})+$/i;
 
 @Injectable({ providedIn: 'root' })
 export class CryptoStore {
@@ -256,9 +257,14 @@ export async function decryptWithKey(blob: string, key: CryptoKey, aad?: string)
 export async function encryptBufferWithKey(
   data: ArrayBuffer,
   key: CryptoKey,
+  aad?: string,
 ): Promise<ArrayBuffer> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, ...(aad ? { additionalData: new TextEncoder().encode(aad) } : {}) },
+    key,
+    data,
+  );
 
   const combined = new Uint8Array(IV_BYTES + ciphertext.byteLength);
   combined.set(iv);
@@ -270,11 +276,16 @@ export async function encryptBufferWithKey(
 export async function decryptBufferWithKey(
   data: ArrayBuffer,
   key: CryptoKey,
+  aad?: string,
 ): Promise<ArrayBuffer> {
   const combined = new Uint8Array(data);
   const iv = combined.slice(0, IV_BYTES);
   const ciphertext = combined.slice(IV_BYTES);
-  return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv, ...(aad ? { additionalData: new TextEncoder().encode(aad) } : {}) },
+    key,
+    ciphertext,
+  );
 }
 
 export function bufferToBase64(buffer: ArrayBuffer): string {
@@ -295,6 +306,16 @@ export function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export class InvalidHexError extends Error {
+  constructor() {
+    super('Chaîne hexadécimale invalide');
+    this.name = 'InvalidHexError';
+  }
+}
+
 export function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(hex.match(/.{2}/g)!.map((h) => parseInt(h, 16)));
+  if (!HEX_PATTERN.test(hex)) throw new InvalidHexError();
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return bytes;
 }

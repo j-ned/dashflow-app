@@ -30,8 +30,8 @@ const isSealable = (v: unknown): v is string | number | boolean | null =>
 export const rowAad = (rowId: string): string => `dashflow:row:${rowId}`;
 
 export class BlobBindingError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'BlobBindingError';
   }
 }
@@ -87,8 +87,8 @@ export function isBoundBlob(encryptedData: string): boolean {
 }
 
 export async function decryptEntity<T>(row: ApiRow, key: CryptoKey): Promise<T> {
-  const { encryptedData, ...cleartext } = row;
-  const blob = encryptedData!;
+  const { encryptedData: blob, ...cleartext } = row;
+  if (!blob) throw new BlobBindingError(`Ligne ${String(row['id'])} sans données chiffrées`);
   let sensitiveJson: string;
   if (isBoundBlob(blob)) {
     const rowId = row['id'];

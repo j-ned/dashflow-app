@@ -14,7 +14,7 @@ const CLEARTEXT_KEYS = ['id', 'userId', 'prescriptionId', 'patientId', 'createdA
 // `daily_rate` est un `numeric` : Postgres le renvoie en chaîne, y compris dans le blob d'un compte
 // passé du clair au chiffré. Idempotent.
 function coerceMedication(row: ApiRow): Medication {
-  const m = row as unknown as Medication;
+  const m = row as Medication;
   return { ...m, dailyRate: Number(m.dailyRate) };
 }
 
@@ -57,22 +57,22 @@ export class HttpMedicationGateway implements MedicationGateway {
   }
 
   create(data: Omit<Medication, 'id'>): Observable<Medication> {
-    return mutateEncrypted(
+    return mutateEncrypted<ApiRow>(
       data as Record<string, unknown>,
       CLEARTEXT_KEYS,
       this.crypto.getMasterKey(),
       (body) => this.api.post<ApiRow>('/medications', body),
-    );
+    ).pipe(map(coerceMedication));
   }
 
   update(id: string, data: Partial<Omit<Medication, 'id'>>): Observable<Medication> {
-    return mutateEncrypted(
+    return mutateEncrypted<ApiRow>(
       data as Record<string, unknown>,
       CLEARTEXT_KEYS,
       this.crypto.getMasterKey(),
       (body) => this.api.put<ApiRow>(`/medications/${id}`, body),
       { rowId: id },
-    );
+    ).pipe(map(coerceMedication));
   }
 
   refill(medication: Medication, quantity: number): Observable<Medication> {
@@ -85,7 +85,7 @@ export class HttpMedicationGateway implements MedicationGateway {
     }
     return this.api
       .patch<ApiRow>(`/medications/${medication.id}/refill`, { quantity })
-      .pipe(map((row) => row as unknown as Medication));
+      .pipe(map(coerceMedication));
   }
 
   delete(id: string): Observable<void> {

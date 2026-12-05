@@ -85,7 +85,7 @@ export class HttpDocumentGateway implements DocumentGateway {
       return this.api.postForm<MedicalDocument>(`/documents/${id}/file`, formData);
     }
 
-    return from(encryptFile(file, key)).pipe(
+    return from(encryptFile(file, key, id)).pipe(
       switchMap((encryptedBlob) => {
         const formData = new FormData();
         formData.append(
@@ -105,6 +105,7 @@ export class HttpDocumentGateway implements DocumentGateway {
       this.api.getBlob(`/documents/${id}/file`),
       this.crypto.getMasterKey(),
       'application/pdf',
+      id,
     );
   }
 

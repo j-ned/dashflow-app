@@ -19,6 +19,10 @@ describe('entity-crypto', () => {
 
   const CLEARTEXT_KEYS = ['id', 'userId'] as const;
 
+  it('ligne sans encryptedData : refusée avec une erreur explicite, pas une TypeError', async () => {
+    await expect(decryptEntity({ id: 'env-1' }, key)).rejects.toBeInstanceOf(BlobBindingError);
+  });
+
   const entity = {
     id: 'env-1',
     userId: 'usr-42',
