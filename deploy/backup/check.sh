@@ -110,4 +110,27 @@ test "$(psql_db -d refused -c "select count(*) from pg_tables where tablename = 
   exit 1
 }
 
+# gpg démarre un agent dans le dossier de travail. Si ses sockets existent encore quand le dossier est
+# supprimé, l'agent les efface pendant le `rm -rf`, qui échoue après une sauvegarde bien envoyée. Un
+# `rm` témoin, placé en tête du PATH, refuse de supprimer le dossier tant qu'une socket d'agent y reste.
+probe="$(mktemp -d)"
+cat >"$probe/rm" <<'SH'
+#!/bin/sh
+for target in "$@"; do
+  if [ -d "$target/gnupg" ] && ls "$target/gnupg" | grep -q '^S\.gpg-agent'; then
+    echo "sockets de l'agent gpg encore présentes à la suppression de $target" >&2
+    exit 1
+  fi
+done
+exec /bin/rm "$@"
+SH
+chmod 755 "$probe" "$probe/rm"
+RUN_ENV=(-v "$probe:/probe:ro" --entrypoint sh)
+if ! output="$(run source 'phrase de test' -c 'PATH="/probe:$PATH" exec /usr/local/bin/backup.sh once' 2>&1)"; then
+  echo "sauvegarde en échec à la suppression du dossier de travail : $output" >&2
+  exit 1
+fi
+RUN_ENV=()
+rm -rf "$probe"
+
 echo "Image $IMAGE : sauvegarde chiffrée, restauration identique et refus d'une mauvaise phrase vérifiés."

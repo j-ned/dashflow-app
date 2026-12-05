@@ -14,10 +14,17 @@ set -eu
 HOUR="${BACKUP_HOUR_UTC:-3}"
 
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
 # État de gpg dans le dossier de travail : rien ne survit au conteneur.
 export GNUPGHOME="$WORK/gnupg"
 mkdir -m 700 "$GNUPGHOME"
+
+# gpg démarre un agent dans GNUPGHOME. Il est arrêté avant la suppression du dossier : vivant, il
+# efface ses sockets pendant le `rm -rf`, qui échoue alors après une sauvegarde bien envoyée.
+cleanup() {
+  gpgconf --kill gpg-agent
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
 
 # Phrase lue sur un descripteur : elle n'apparaît ni dans la ligne de commande ni dans un fichier.
 encrypt() {
