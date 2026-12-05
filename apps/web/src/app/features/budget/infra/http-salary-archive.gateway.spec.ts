@@ -202,4 +202,21 @@ describe('HttpSalaryArchiveGateway (compte chiffré, E2EE) : create()', () => {
     expect(body.get('payslip')).toBeNull();
     expect(body.get('file')).toBeNull();
   });
+
+  it('update() : le blob reste lié à la ligne (v2), illisible s’il est recopié sur une autre', async () => {
+    const promise = firstValueFrom(gateway.update(ARCHIVE.id, ARCHIVE));
+    const req = await waitForRequest(httpController, `${BASE}/salary-archives/${ARCHIVE.id}`);
+
+    const body = req.request.body as Record<string, unknown>;
+    req.flush({ ...body, id: ARCHIVE.id });
+    httpController.verify();
+    await promise;
+
+    const encryptedData = body['encryptedData'] as string;
+    const own = await decryptEntity<SalaryArchive>({ id: ARCHIVE.id, encryptedData }, key);
+    expect(own.month).toBe('2026-06');
+    await expect(decryptEntity({ id: 'sa-2', encryptedData }, key)).rejects.toBeInstanceOf(
+      BlobBindingError,
+    );
+  });
 });

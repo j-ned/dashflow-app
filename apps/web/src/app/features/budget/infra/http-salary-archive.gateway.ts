@@ -92,7 +92,7 @@ export class HttpSalaryArchiveGateway implements SalaryArchiveGateway {
     };
     if (!key) return this.api.put(`/salary-archives/${id}`, fields);
 
-    const response$ = from(encryptEntity(fields, CLEARTEXT_KEYS, key)).pipe(
+    const response$ = from(encryptEntity(fields, CLEARTEXT_KEYS, key, { rowId: id })).pipe(
       switchMap((encrypted) => this.api.put<ApiRow>(`/salary-archives/${id}`, encrypted)),
     );
     return decryptOne<SalaryArchive>(response$, key).pipe(
