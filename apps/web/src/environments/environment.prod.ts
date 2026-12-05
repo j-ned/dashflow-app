@@ -4,5 +4,5 @@ export const environment = {
   apiUrl: '/api',
   // DSN front public par design (côté navigateur). Projet Sentry « dashflow-app-angular ».
   sentryDsn:
-    'https://7dcb8af89de273e64c750618174495f7@o4511049353723904.ingest.de.sentry.io/4512436840300624',
+    'https://410079c7e1ed5b3114089b331bb761df@o4511049353723904.ingest.de.sentry.io/4512548991533136',
 };

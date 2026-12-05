@@ -41,7 +41,7 @@ describe('buildRelease', () => {
 });
 
 describe('DSN de production', () => {
-  it('vise le projet Sentry dashflow-app-angular (4512436840300624), pas l’ancien projet', () => {
-    expect(prod.sentryDsn).toMatch(/\.ingest\.de\.sentry\.io\/4512436840300624$/);
+  it('vise le projet Sentry dashflow-app-angular (4512548991533136), pas l’ancien projet', () => {
+    expect(prod.sentryDsn).toMatch(/\.ingest\.de\.sentry\.io\/4512548991533136$/);
   });
 });
