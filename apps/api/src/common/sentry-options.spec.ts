@@ -11,7 +11,7 @@ describe('SENTRY_DATA_COLLECTION', () => {
       response: false,
     });
     expect(SENTRY_DATA_COLLECTION.cookies).toBe(false);
-    expect(SENTRY_DATA_COLLECTION.queryParams).toBe(false);
+    expect(SENTRY_DATA_COLLECTION.urlQueryParams).toBe(false);
   });
 
   it('ni corps de requête, ni identité, ni variables locales des fonctions', () => {
@@ -22,5 +22,28 @@ describe('SENTRY_DATA_COLLECTION', () => {
       inputs: false,
       outputs: false,
     });
+  });
+
+  it('ni données des requêtes SQL (paramètres, résultats), ni opérations GraphQL', () => {
+    expect(SENTRY_DATA_COLLECTION.databaseQueryData).toBe(false);
+    expect(SENTRY_DATA_COLLECTION.graphQL).toEqual({
+      document: false,
+      variables: false,
+    });
+  });
+
+  it('toute option de collecte est coupée ; seules les lignes de notre code source restent', () => {
+    const { frameContextLines, ...collected } = SENTRY_DATA_COLLECTION;
+    const isOff = (value: unknown): boolean =>
+      value === false ||
+      (Array.isArray(value) && value.length === 0) ||
+      (typeof value === 'object' &&
+        value !== null &&
+        !Array.isArray(value) &&
+        Object.values(value).every(isOff));
+    expect(
+      Object.entries(collected).filter(([, value]) => !isOff(value)),
+    ).toEqual([]);
+    expect(frameContextLines).toBe(5);
   });
 });

@@ -1,6 +1,10 @@
 import type { NodeOptions } from '@sentry/node';
 
-type DataCollection = NonNullable<NodeOptions['dataCollection']>;
+/** `queryParams` est l'ancien nom, déprécié, de `urlQueryParams`. */
+type DataCollection = Omit<
+  NonNullable<NodeOptions['dataCollection']>,
+  'queryParams'
+>;
 
 /**
  * Ce que Sentry collecte : rien qui identifie un visiteur ou porte ses données. Dès que
@@ -15,8 +19,10 @@ export const SENTRY_DATA_COLLECTION = {
   cookies: false,
   httpHeaders: { request: false, response: false },
   httpBodies: [],
-  queryParams: false,
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
   genAI: { inputs: false, outputs: false },
+  databaseQueryData: false,
   stackFrameVariables: false,
   frameContextLines: 5,
 } satisfies Required<DataCollection>;

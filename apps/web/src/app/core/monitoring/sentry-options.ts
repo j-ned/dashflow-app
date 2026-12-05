@@ -30,7 +30,7 @@ export function sentryOptions(config: {
       httpBodies: [],
       cookies: false,
       httpHeaders: { request: false, response: false },
-      queryParams: false,
+      urlQueryParams: false,
     },
     // Un console.error/warn peut porter une donnée E2EE déchiffrée (cf. validate-decrypted.ts) ; le
     // breadcrumb par défaut de Sentry capture les arguments bruts des logs console, donc on les exclut
