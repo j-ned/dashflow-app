@@ -1,4 +1,4 @@
-import { categoryMeta, CATEGORY_GROUPS, normalizeCategory } from './categories';
+import { BUDGET_CATEGORIES, categoryMeta, CATEGORY_GROUPS, normalizeCategory } from './categories';
 import { itemAt } from '@shared/testing/item-at';
 
 describe('categories taxonomy', () => {
@@ -19,5 +19,33 @@ describe('categories taxonomy', () => {
 
   it('normalizeCategory reste fonctionnel (rétro-compat)', () => {
     expect(normalizeCategory('ALIMENTATION').key).toBe('food');
+  });
+
+  it('liste les catégories dans un ordre stable, chacune avec sa propre clé', () => {
+    expect(BUDGET_CATEGORIES.map((c) => c.key)).toEqual([
+      'housing',
+      'transport',
+      'food',
+      'health',
+      'leisure',
+      'subscription',
+      'insurance',
+      'envelope',
+      'repayment',
+      'other',
+    ]);
+    expect(categoryMeta('other')).toMatchObject({ key: 'other', label: 'Autre', group: 'Divers' });
+  });
+
+  it('range chaque catégorie dans exactement un groupe, en réutilisant la même définition', () => {
+    expect(CATEGORY_GROUPS.map((g) => [g.key, g.categories.map((c) => c.key)])).toEqual([
+      ['living', ['food', 'housing', 'transport']],
+      ['recurring', ['subscription', 'insurance', 'repayment']],
+      ['wellbeing', ['health', 'leisure']],
+      ['misc', ['envelope', 'other']],
+    ]);
+    const grouped = CATEGORY_GROUPS.flatMap((g) => g.categories);
+    expect(grouped).toHaveLength(BUDGET_CATEGORIES.length);
+    for (const category of BUDGET_CATEGORIES) expect(grouped).toContain(category);
   });
 });
