@@ -117,7 +117,7 @@ export class LoansService extends OwnedCrudService<Loan> {
   async recordPayment(
     userId: string,
     id: string,
-    opts: { amount: number; date?: string; note?: string | null },
+    opts: { amount: number; date?: string | undefined; note?: string | null },
   ) {
     const current = await this.getOne(userId, id);
     if (!current) return undefined;

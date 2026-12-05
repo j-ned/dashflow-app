@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { defined } from '../../test/support/defined';
 import { OAuthService } from './oauth.service';
 import type { AuthRepository } from './auth.repository';
 
@@ -108,7 +109,7 @@ describe('OAuthService', () => {
       email: 'a@b.com',
       displayName: 'A',
     });
-    const arg = r.createUser.mock.calls[0][0];
+    const arg = defined(r.createUser.mock.calls[0], 'appel de createUser')[0];
     expect(arg.password).toBeNull();
   });
 });

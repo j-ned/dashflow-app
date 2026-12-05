@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { defined } from '../../test/support/defined';
 import argon2 from 'argon2';
 import { EncryptionService } from './encryption.service';
 import type { AuthRepository } from './auth.repository';
@@ -99,7 +100,7 @@ describe('EncryptionService (ops user)', () => {
     });
     expect(res.success).toBe(true);
     expect(r.updateUser).toHaveBeenCalledOnce();
-    const patch = r.updateUser.mock.calls[0][1];
+    const patch = defined(r.updateUser.mock.calls[0], 'appel de updateUser')[1];
     expect(patch.encryptionSalt).toBe('s');
     expect(patch.wrappedMasterKey).toBe('w');
     expect(await argon2.verify(patch.password, 'nouveau-long-123')).toBe(true);
@@ -139,10 +140,11 @@ describe('EncryptionService (ops user)', () => {
       newSalt: 's',
       newWrappedMasterKey: 'w',
     });
-    expect(Object.keys(r.updateUser.mock.calls[0][1])).toEqual([
-      'password',
-      'authVersion',
-    ]);
+    expect(
+      Object.keys(
+        defined(r.updateUser.mock.calls[0], 'appel de updateUser')[1],
+      ),
+    ).toEqual(['password', 'authVersion']);
   });
 
   it('resetPasswordWithRecovery : code invalide → fail', async () => {

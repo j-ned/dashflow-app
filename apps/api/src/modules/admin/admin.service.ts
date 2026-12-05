@@ -82,7 +82,7 @@ export class AdminService {
   ) {}
 
   async listUsers(opts: {
-    search?: string;
+    search?: string | undefined;
     limit: number;
     offset: number;
   }): Promise<{ items: AdminUserView[]; total: number }> {

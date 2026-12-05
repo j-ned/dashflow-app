@@ -4,7 +4,7 @@ export type Result<T> =
       success: false;
       error: string;
       status: number;
-      code?: string;
+      code?: string | undefined;
       details?: unknown;
     };
 export const ok = <T>(data: T): Result<T> => ({ success: true, data });

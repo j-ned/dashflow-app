@@ -129,7 +129,7 @@ function decodeQuotedPrintable(input: string): string {
       bytes.push(parseInt(hex, 16));
       i += 2;
     } else {
-      bytes.push(...Buffer.from(soft[i], 'utf8'));
+      bytes.push(...Buffer.from(soft.charAt(i), 'utf8'));
     }
   }
   return Buffer.from(bytes).toString('utf8');

@@ -3,11 +3,12 @@ import { ForbiddenError } from '../common/errors';
 import type { AuthUser } from './auth-user';
 import type { CsrfService } from './csrf.service';
 
+/** En-têtes HTTP bruts : `undefined` explicite quand la requête ne les porte pas. */
 export type CsrfRequest = {
-  readonly origin?: string;
-  readonly referer?: string;
+  readonly origin?: string | undefined;
+  readonly referer?: string | undefined;
   /** Valeur de l'en-tête `X-CSRF-Token`. */
-  readonly token?: string;
+  readonly token?: string | undefined;
 };
 
 /**

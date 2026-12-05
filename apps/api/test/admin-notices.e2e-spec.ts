@@ -3,6 +3,7 @@ import request from 'supertest';
 import { startApi, type E2eApi } from './e2e/api-server';
 import postgres from 'postgres';
 import { authKey } from './auth-key';
+import { firstRow } from '../src/common/first-row';
 
 // Serveur dédié : les compteurs de throttling (par IP et par route) sont en mémoire, par processus.
 describe('Admin notices e2e', () => {
@@ -38,9 +39,10 @@ describe('Admin notices e2e', () => {
       .get('/auth/csrf')
       .set('Cookie', sessionCookie)
       .expect(200);
-    const [{ id }] = await sql<
-      { id: string }[]
-    >`select id from users where email = ${email}`;
+    const { id } = firstRow(
+      await sql<{ id: string }[]>`select id from users where email = ${email}`,
+      'select users',
+    );
     return {
       s,
       id,
@@ -163,9 +165,12 @@ describe('Admin notices e2e', () => {
       .post('/auth/register')
       .send({ email: fakeEmail, password: authKey('motdepasse-long-12') })
       .expect(201);
-    const [{ id: fakeId }] = await sql<
-      { id: string }[]
-    >`select id from users where email = ${fakeEmail}`;
+    const { id: fakeId } = firstRow(
+      await sql<
+        { id: string }[]
+      >`select id from users where email = ${fakeEmail}`,
+      'select users',
+    );
 
     const list = await request(admin.s)
       .get('/admin/users')

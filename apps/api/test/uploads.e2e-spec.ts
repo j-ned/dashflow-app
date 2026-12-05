@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { startApi, type E2eApi } from './e2e/api-server';
 import { authKey } from './auth-key';
 import { UPLOAD_MULTER_LIMIT_BYTES } from '../src/common/files/validate-upload';
+import { firstRow } from '../src/common/first-row';
 
 /**
  * Envois multipart de bout en bout. Sans stockage R2 configuré, on couvre tout ce qui précède
@@ -208,11 +209,12 @@ describe('Uploads multipart (e2e)', () => {
     try {
       const count = async () =>
         Number(
-          (
+          firstRow(
             await sql<
               { n: string }[]
-            >`select count(*)::text as n from salary_archives`
-          )[0].n,
+            >`select count(*)::text as n from salary_archives`,
+            'select salary_archives',
+          ).n,
         );
       const form = new FormData();
       for (const [k, v] of Object.entries({
@@ -251,9 +253,12 @@ describe('Uploads multipart (e2e)', () => {
       const existing =
         await sql`select 1 from users where is_demo_account = true limit 1`;
       if (existing.length > 0) return; // base pourvue d'un vrai compte démo : on n'y touche pas
-      const [u] = await sql<{ id: string }[]>`
+      const u = firstRow(
+        await sql<{ id: string }[]>`
         insert into users (email, display_name, is_demo_account, email_verified)
-        values (${`demo-upl-${Date.now()}@dashflow.test`}, 'Démo', true, now()) returning id`;
+        values (${`demo-upl-${Date.now()}@dashflow.test`}, 'Démo', true, now()) returning id`,
+        'insert users',
+      );
       demoId = u.id;
       const res = await fetch(`${api.url}/auth/demo-login`, { method: 'POST' });
       const { csrfToken } = (await res.json()) as { csrfToken: string };

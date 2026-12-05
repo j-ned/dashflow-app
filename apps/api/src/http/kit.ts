@@ -52,7 +52,7 @@ export const clientOf = (c: Context<AppEnv>): ClientContext => ({
 });
 
 /** Réglages applicatifs (`maxAge` en ms) → options Hono (`Max-Age` en s + `Expires`). */
-function honoCookieOptions(opts: Partial<CookieSettings>): CookieOptions {
+function honoCookieOptions(opts: CookieSettings): CookieOptions {
   return {
     httpOnly: opts.httpOnly,
     secure: opts.secure,
@@ -71,7 +71,7 @@ export function setAppCookie(
   c: Context,
   name: string,
   value: string,
-  opts: Partial<CookieSettings>,
+  opts: CookieSettings,
 ): void {
   setCookie(c, name, value, honoCookieOptions(opts));
 }
@@ -79,7 +79,7 @@ export function setAppCookie(
 export function clearAppCookie(
   c: Context,
   name: string,
-  opts: Partial<CookieSettings>,
+  opts: CookieSettings,
 ): void {
   const { maxAge: _maxAge, ...rest } = opts;
   deleteCookie(c, name, honoCookieOptions(rest));

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { defined } from '../../test/support/defined';
 import argon2 from 'argon2';
 import * as OTPAuth from 'otpauth';
 import { AuthService } from './auth.service';
@@ -92,7 +93,10 @@ describe('AuthService', () => {
       password: 'motdepasse-long',
     });
     expect(res.success).toBe(true);
-    const created = r.createUser.mock.calls[0][0];
+    const created = defined(
+      r.createUser.mock.calls[0],
+      'appel de createUser',
+    )[0];
     expect(created.password).not.toBe('motdepasse-long');
     expect(await argon2.verify(created.password, 'motdepasse-long')).toBe(true);
     expect(m.sendVerificationCode).toHaveBeenCalled();
@@ -120,7 +124,10 @@ describe('AuthService', () => {
     expect(r.createUser).not.toHaveBeenCalled();
     expect(m.sendAccountExists).not.toHaveBeenCalled();
     // Pre-account-takeover : le mot de passe du premier « inscrit » ne doit plus être valide.
-    const patch = r.updateUser.mock.calls[0][1] as {
+    const patch = defined(
+      r.updateUser.mock.calls[0],
+      'appel de updateUser',
+    )[1] as {
       password: string;
       totpSecret: unknown;
       totpEnabled: unknown;
@@ -275,7 +282,7 @@ describe('AuthService', () => {
     r.findByEmail.mockResolvedValue(undefined);
     r.createUser.mockResolvedValue({ id: 'u1', email: 'a@b.com' });
     await svc.register({ email: 'a@b.com', password: 'motdepasse-long' });
-    const code = r.insertCode.mock.calls[0][1];
+    const code = defined(r.insertCode.mock.calls[0], 'appel de insertCode')[1];
     expect(code).toMatch(/^\d{6}$/);
   });
 
@@ -327,7 +334,7 @@ describe('AuthService', () => {
       newPassword: 'premier-mdp-long-1',
     });
     expect(res.success).toBe(true);
-    const patch = r.updateUser.mock.calls[0][1];
+    const patch = defined(r.updateUser.mock.calls[0], 'appel de updateUser')[1];
     expect(await argon2.verify(writtenHash(patch), 'premier-mdp-long-1')).toBe(
       true,
     );
@@ -521,7 +528,7 @@ describe('AuthService', () => {
       authKey: key,
     });
     expect(res.success).toBe(true);
-    const patch = r.updateUser.mock.calls[0][1];
+    const patch = defined(r.updateUser.mock.calls[0], 'appel de updateUser')[1];
     expect(patch.authVersion).toBe(1);
     expect(await argon2.verify(writtenHash(patch), key)).toBe(true);
   });
@@ -770,7 +777,8 @@ describe('AuthService — révocation de session et anti-rejeu TOTP', () => {
     r.updateUser.mockResolvedValue({});
     const res = await svc.setupTotp('u1');
     expect(res.success).toBe(true);
-    const stored = r.updateUser.mock.calls[0][1].totpSecret as string;
+    const stored = defined(r.updateUser.mock.calls[0], 'appel de updateUser')[1]
+      .totpSecret as string;
     expect(stored.startsWith('v1.')).toBe(true);
     if (res.success) {
       expect(stored).not.toContain(res.data.secret);

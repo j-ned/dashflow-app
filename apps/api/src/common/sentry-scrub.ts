@@ -3,8 +3,8 @@ import type { ErrorEvent } from '@sentry/node';
 /** Fin du message d'une requête Drizzle en échec : `\nparams: <valeurs liées>`. */
 const BOUND_PARAMS = /\nparams:[\s\S]*$/;
 
-const scrub = (text: string | undefined): string | undefined =>
-  text?.replace(BOUND_PARAMS, '\nparams: [retirés]');
+const scrub = (text: string): string =>
+  text.replace(BOUND_PARAMS, '\nparams: [retirés]');
 
 /**
  * Dernier rempart avant l'envoi à Sentry (`beforeSend`) : retire les valeurs liées des requêtes

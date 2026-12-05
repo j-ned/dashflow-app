@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { and, count, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import type { DrizzleDB } from '../db/drizzle.constants';
 import { totpBackupCodes, users, verificationCodes } from '../db/schema';
+import { firstRow } from '../common/first-row';
 
 type User = typeof users.$inferSelect;
 export type VerificationCodePurpose = 'verification' | 'reset';
@@ -51,10 +52,11 @@ export class AuthRepository {
   async createUser(data: {
     email: string;
     password: string | null;
-    displayName?: string | null;
+    // `undefined` explicite admis : le DTO d'inscription (Zod `.optional()`) le transmet tel quel.
+    displayName?: string | null | undefined;
     authVersion?: number;
   }): Promise<User> {
-    const [u] = await this.db
+    const rows = await this.db
       .insert(users)
       .values({
         email: data.email,
@@ -63,28 +65,28 @@ export class AuthRepository {
         authVersion: data.authVersion ?? 0,
       })
       .returning();
-    return u;
+    return firstRow(rows, 'users.insert');
   }
   async updateUser(
     id: string,
     patch: Partial<typeof users.$inferInsert>,
   ): Promise<User> {
-    const [u] = await this.db
+    const rows = await this.db
       .update(users)
       .set(patch)
       .where(eq(users.id, id))
       .returning();
-    return u;
+    return firstRow(rows, 'users.update');
   }
 
   /** Invalide tous les JWT émis jusqu'ici pour ce compte (le guard compare le claim `sv`). */
   async bumpSessionVersion(userId: string): Promise<User> {
-    const [u] = await this.db
+    const rows = await this.db
       .update(users)
       .set({ sessionVersion: sql`${users.sessionVersion} + 1` })
       .where(eq(users.id, userId))
       .returning();
-    return u;
+    return firstRow(rows, 'users.bumpSessionVersion');
   }
 
   async insertCode(
@@ -223,13 +225,13 @@ export class AuthRepository {
   }
 
   async countUnusedBackupCodes(userId: string): Promise<number> {
-    const [{ total }] = await this.db
+    const rows = await this.db
       .select({ total: count() })
       .from(totpBackupCodes)
       .where(
         and(eq(totpBackupCodes.userId, userId), isNull(totpBackupCodes.usedAt)),
       );
-    return Number(total);
+    return Number(firstRow(rows, 'totp_backup_codes.count').total);
   }
 
   async deleteBackupCodes(userId: string): Promise<void> {

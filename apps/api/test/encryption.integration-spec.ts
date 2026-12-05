@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import * as schema from '../src/db/schema';
 import { EncryptionService } from '../src/auth/encryption.service';
 import type { AuthRepository } from '../src/auth/auth.repository';
+import { firstRow } from '../src/common/first-row';
 
 const sql = postgres(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
@@ -38,14 +39,17 @@ const enc = new EncryptionService(repo, db);
 async function makeUser(
   extra: Partial<typeof schema.users.$inferInsert> = {},
 ): Promise<string> {
-  const [u] = await db
-    .insert(schema.users)
-    .values({
-      email: `enc+${Date.now()}-${Math.floor(Math.random() * 1e6)}@dashflow.test`,
-      password: 'x',
-      ...extra,
-    })
-    .returning();
+  const u = firstRow(
+    await db
+      .insert(schema.users)
+      .values({
+        email: `enc+${Date.now()}-${Math.floor(Math.random() * 1e6)}@dashflow.test`,
+        password: 'x',
+        ...extra,
+      })
+      .returning(),
+    'insert users',
+  );
   return u.id;
 }
 
@@ -56,10 +60,13 @@ describe('EncryptionService intégration', () => {
 
   it('migrate : écrit encryptedData + clear name sur bankAccounts', async () => {
     const userId = await makeUser();
-    const [acc] = await db
-      .insert(schema.bankAccounts)
-      .values({ userId, name: 'Compte courant', initialBalance: '100' })
-      .returning();
+    const acc = firstRow(
+      await db
+        .insert(schema.bankAccounts)
+        .values({ userId, name: 'Compte courant', initialBalance: '100' })
+        .returning(),
+      'insert bankAccounts',
+    );
     await enc.migrate(userId, {
       keyMaterial: {
         salt: 's',
@@ -68,37 +75,46 @@ describe('EncryptionService intégration', () => {
       },
       data: { bankAccounts: [{ id: acc.id, encryptedData: 'ENC' }] },
     });
-    const [after] = await db
-      .select()
-      .from(schema.bankAccounts)
-      .where(eq(schema.bankAccounts.id, acc.id));
+    const after = firstRow(
+      await db
+        .select()
+        .from(schema.bankAccounts)
+        .where(eq(schema.bankAccounts.id, acc.id)),
+      'select bankAccounts',
+    );
     expect(after.encryptedData).toBe('ENC');
     expect(after.name).toBe('[chiffré]');
-    const [user] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
+    const user = firstRow(
+      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
+      'select users',
+    );
     expect(user.encryptionVersion).toBe(1);
   });
 
   it('migrate : account_transactions est migrée (amount/date/category/note neutralisés)', async () => {
     const userId = await makeUser();
-    const [acc] = await db
-      .insert(schema.bankAccounts)
-      .values({ userId, name: 'C', initialBalance: '0' })
-      .returning();
-    const [tx] = await db
-      .insert(schema.accountTransactions)
-      .values({
-        userId,
-        accountId: acc.id,
-        amount: '42.50',
-        direction: 'expense',
-        date: '2026-03-01',
-        category: 'Courses',
-        note: 'secret',
-      })
-      .returning();
+    const acc = firstRow(
+      await db
+        .insert(schema.bankAccounts)
+        .values({ userId, name: 'C', initialBalance: '0' })
+        .returning(),
+      'insert bankAccounts',
+    );
+    const tx = firstRow(
+      await db
+        .insert(schema.accountTransactions)
+        .values({
+          userId,
+          accountId: acc.id,
+          amount: '42.50',
+          direction: 'expense',
+          date: '2026-03-01',
+          category: 'Courses',
+          note: 'secret',
+        })
+        .returning(),
+      'insert accountTransactions',
+    );
     await enc.migrate(userId, {
       keyMaterial: {
         salt: 's',
@@ -107,10 +123,13 @@ describe('EncryptionService intégration', () => {
       },
       data: { accountTransactions: [{ id: tx.id, encryptedData: 'ENC-TX' }] },
     });
-    const [after] = await db
-      .select()
-      .from(schema.accountTransactions)
-      .where(eq(schema.accountTransactions.id, tx.id));
+    const after = firstRow(
+      await db
+        .select()
+        .from(schema.accountTransactions)
+        .where(eq(schema.accountTransactions.id, tx.id)),
+      'select accountTransactions',
+    );
     expect(after.encryptedData).toBe('ENC-TX');
     expect(after.amount).toBe('0.00');
     expect(after.date).toBe('1970-01-01');
@@ -121,14 +140,20 @@ describe('EncryptionService intégration', () => {
   it('migrate : un mouvement d’enveloppe d’un AUTRE foyer n’est jamais réécrit (scope via le parent)', async () => {
     const victim = await makeUser();
     const attacker = await makeUser();
-    const [env] = await db
-      .insert(schema.envelopes)
-      .values({ userId: victim, name: 'Vacances', type: 'épargne' })
-      .returning();
-    const [mvt] = await db
-      .insert(schema.envelopeTransactions)
-      .values({ envelopeId: env.id, amount: '100', date: '2026-01-01' })
-      .returning();
+    const env = firstRow(
+      await db
+        .insert(schema.envelopes)
+        .values({ userId: victim, name: 'Vacances', type: 'épargne' })
+        .returning(),
+      'insert envelopes',
+    );
+    const mvt = firstRow(
+      await db
+        .insert(schema.envelopeTransactions)
+        .values({ envelopeId: env.id, amount: '100', date: '2026-01-01' })
+        .returning(),
+      'insert envelopeTransactions',
+    );
     await enc.migrate(attacker, {
       keyMaterial: {
         salt: 's',
@@ -137,20 +162,26 @@ describe('EncryptionService intégration', () => {
       },
       data: { envelopeTransactions: [{ id: mvt.id, encryptedData: 'PWNED' }] },
     });
-    const [after] = await db
-      .select()
-      .from(schema.envelopeTransactions)
-      .where(eq(schema.envelopeTransactions.id, mvt.id));
+    const after = firstRow(
+      await db
+        .select()
+        .from(schema.envelopeTransactions)
+        .where(eq(schema.envelopeTransactions.id, mvt.id)),
+      'select envelopeTransactions',
+    );
     expect(after.encryptedData).toBeNull();
     expect(after.amount).toBe('100.00');
   });
 
   it('migrate : tout ou rien — une ligne invalide annule la transaction et laisse encryption_version = 0', async () => {
     const userId = await makeUser();
-    const [acc] = await db
-      .insert(schema.bankAccounts)
-      .values({ userId, name: 'C', initialBalance: '0' })
-      .returning();
+    const acc = firstRow(
+      await db
+        .insert(schema.bankAccounts)
+        .values({ userId, name: 'C', initialBalance: '0' })
+        .returning(),
+      'insert bankAccounts',
+    );
     await expect(
       enc.migrate(userId, {
         keyMaterial: {
@@ -164,16 +195,19 @@ describe('EncryptionService intégration', () => {
         },
       }),
     ).rejects.toBeDefined();
-    const [account] = await db
-      .select()
-      .from(schema.bankAccounts)
-      .where(eq(schema.bankAccounts.id, acc.id));
+    const account = firstRow(
+      await db
+        .select()
+        .from(schema.bankAccounts)
+        .where(eq(schema.bankAccounts.id, acc.id)),
+      'select bankAccounts',
+    );
     expect(account.encryptedData).toBeNull();
     expect(account.name).toBe('C');
-    const [user] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
+    const user = firstRow(
+      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
+      'select users',
+    );
     expect(user.encryptionVersion).toBe(0);
   });
 
@@ -193,10 +227,10 @@ describe('EncryptionService intégration', () => {
       data: {},
     });
     expect(res).toMatchObject({ success: false, status: 409 });
-    const [user] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
+    const user = firstRow(
+      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
+      'select users',
+    );
     expect(user.wrappedMasterKey).toBe('old-w');
   });
 
@@ -210,10 +244,10 @@ describe('EncryptionService intégration', () => {
     await db
       .insert(schema.bankAccounts)
       .values({ userId, name: 'X', initialBalance: '0' });
-    const [{ email }] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
+    const { email } = firstRow(
+      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
+      'select users',
+    );
     const res = await enc.resetPasswordWithRecovery({
       email,
       code: '123456',
@@ -226,10 +260,10 @@ describe('EncryptionService intégration', () => {
       .from(schema.bankAccounts)
       .where(eq(schema.bankAccounts.userId, userId));
     expect(rows).toHaveLength(0);
-    const [user] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
+    const user = firstRow(
+      await db.select().from(schema.users).where(eq(schema.users.id, userId)),
+      'select users',
+    );
     expect(user.encryptionVersion).toBe(0);
     expect(user.wrappedMasterKey).toBeNull();
     expect(user.password).not.toBe('x');

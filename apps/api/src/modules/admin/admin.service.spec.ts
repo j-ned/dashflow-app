@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { defined } from '../../../test/support/defined';
 import { AdminService } from './admin.service';
 import type {
   AdminNoticeRow,
@@ -92,7 +93,10 @@ describe('AdminService.listUsers', () => {
       }),
       mailer(),
     );
-    const [item] = (await svc.listUsers({ limit: 20, offset: 0 })).items;
+    const item = defined(
+      (await svc.listUsers({ limit: 20, offset: 0 })).items[0],
+      'premier utilisateur',
+    );
     expect(item.security.status).toBe('action');
     expect(item.lastNotice).toEqual({ reason: 'reconnect', at });
   });
@@ -328,8 +332,10 @@ describe('AdminService.purgeStaleUnverified', () => {
   it('purge au-delà de 7 jours en épargnant les codes demandés depuis 24 h, et ne lève jamais', async () => {
     const r = repo([], { purged: 3 });
     await new AdminService(r, mailer()).purgeStaleUnverified();
-    const [olderThan, recentCodeSince] = vi.mocked(r.purgeUnverified).mock
-      .calls[0];
+    const [olderThan, recentCodeSince] = defined(
+      vi.mocked(r.purgeUnverified).mock.calls[0],
+      'appel de purgeUnverified',
+    );
     expect(Date.now() - olderThan.getTime()).toBeGreaterThanOrEqual(
       7 * 86_400_000 - 1000,
     );

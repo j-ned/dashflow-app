@@ -12,6 +12,7 @@ import { OAUTH_MFA_COOKIE, SESSION_COOKIE } from '../src/auth/cookie';
 import { SecretCipherService } from '../src/auth/secret-cipher.service';
 import { TwoFactorService } from '../src/auth/two-factor.service';
 import type { Mailer } from '../src/mail/mailer';
+import { firstRow } from '../src/common/first-row';
 
 /**
  * Retour Google sur un compte protégé par la 2FA, contre une vraie base : vrai rattachement par
@@ -40,18 +41,21 @@ const uniqueEmail = (): string =>
 async function makeAccount(opts: { totp: boolean }) {
   const email = uniqueEmail();
   const { secret } = twoFactor.generateSecret(email);
-  const [user] = await db
-    .insert(schema.users)
-    .values({
-      email,
-      password: 'hash-jamais-présenté',
-      authVersion: 1,
-      emailVerified: new Date(),
-      ...(opts.totp
-        ? { totpSecret: cipher.encrypt(secret), totpEnabled: new Date() }
-        : {}),
-    })
-    .returning();
+  const user = firstRow(
+    await db
+      .insert(schema.users)
+      .values({
+        email,
+        password: 'hash-jamais-présenté',
+        authVersion: 1,
+        emailVerified: new Date(),
+        ...(opts.totp
+          ? { totpSecret: cipher.encrypt(secret), totpEnabled: new Date() }
+          : {}),
+      })
+      .returning(),
+    'insert users',
+  );
   if (opts.totp)
     await db
       .insert(schema.totpBackupCodes)
