@@ -1,4 +1,5 @@
 import { Member } from './models/member.model';
+import { cyclicAt } from '@shared/utils/cyclic-at';
 
 export type MemberDisplay = { readonly name: string; readonly color: string };
 
@@ -17,7 +18,7 @@ export function buildMemberMap(members: readonly Member[]): Map<string, MemberDi
   return new Map(
     members.map((m, i) => [
       m.id,
-      { name: `${m.firstName} ${m.lastName}`, color: MEMBER_PALETTE[i % MEMBER_PALETTE.length] },
+      { name: `${m.firstName} ${m.lastName}`, color: cyclicAt(MEMBER_PALETTE, i) },
     ]),
   );
 }

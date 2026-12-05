@@ -12,6 +12,7 @@ import { Celebration } from '@shared/components/celebration/celebration';
 import { Envelope } from '../../domain/models/envelope.model';
 import { EnvelopeTransaction } from '../../domain/models/envelope-transaction.model';
 import { Envelopes } from './envelopes';
+import { itemAt } from '@shared/testing/item-at';
 
 const ENV: Envelope = {
   id: 'e1',
@@ -165,7 +166,7 @@ describe('Envelopes', () => {
     expect(updateBalance).toHaveBeenCalled();
     expect(success).toHaveBeenCalledWith('budget.envelope.messages.credited');
     expect(recurringCreate).toHaveBeenCalledTimes(1);
-    const payload = recurringCreate.mock.calls[0][0] as {
+    const payload = itemAt(recurringCreate.mock.calls, 0)[0] as {
       type: string;
       amount: number;
       accountId: string | null;

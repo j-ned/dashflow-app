@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Appointment } from './models/appointment.model';
 import { groupAppointments, localIsoDate } from './appointment-groups';
+import { itemAt } from '@shared/testing/item-at';
 
 const TODAY = '2026-03-16';
 
@@ -33,9 +34,9 @@ describe('groupAppointments', () => {
     );
 
     expect(groups.map((g) => g.key)).toEqual(['thisWeek', 'later', 'past']);
-    expect(ids(groups[0].appointments)).toEqual(['18mars', '22mars']);
-    expect(ids(groups[1].appointments)).toEqual(['28mars', '5avril']);
-    expect(ids(groups[2].appointments)).toEqual(['15mars']);
+    expect(ids(itemAt(groups, 0).appointments)).toEqual(['18mars', '22mars']);
+    expect(ids(itemAt(groups, 1).appointments)).toEqual(['28mars', '5avril']);
+    expect(ids(itemAt(groups, 2).appointments)).toEqual(['15mars']);
   });
 
   it.each([
@@ -44,11 +45,11 @@ describe('groupAppointments', () => {
     ['dans 7 jours', '2026-03-23', 'later'],
     ['hier', '2026-03-15', 'past'],
   ])('borne : %s → %s', (_label, date, expected) => {
-    expect(groupAppointments([appt('a', date)], TODAY)[0].key).toBe(expected);
+    expect(itemAt(groupAppointments([appt('a', date)], TODAY), 0).key).toBe(expected);
   });
 
   it('la semaine enjambe la fin de mois', () => {
-    const [group] = groupAppointments([appt('a', '2026-04-02')], '2026-03-28');
+    const group = itemAt(groupAppointments([appt('a', '2026-04-02')], '2026-03-28'), 0);
 
     expect(group.key).toBe('thisWeek');
   });
@@ -64,8 +65,8 @@ describe('groupAppointments', () => {
       TODAY,
     );
 
-    expect(ids(groups[0].appointments)).toEqual(['matin', 'apm']);
-    expect(ids(groups[1].appointments)).toEqual(['recent', 'vieux']);
+    expect(ids(itemAt(groups, 0).appointments)).toEqual(['matin', 'apm']);
+    expect(ids(itemAt(groups, 1).appointments)).toEqual(['recent', 'vieux']);
   });
 
   it('omet les groupes vides et ne modifie pas la liste reçue', () => {

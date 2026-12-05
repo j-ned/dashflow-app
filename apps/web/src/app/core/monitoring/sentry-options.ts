@@ -18,7 +18,7 @@ export const buildRelease = (): string | undefined =>
 export function sentryOptions(config: {
   readonly dsn: string;
   readonly production: boolean;
-  readonly release?: string;
+  readonly release?: string | undefined;
 }): BrowserOptions {
   return {
     dsn: config.dsn,

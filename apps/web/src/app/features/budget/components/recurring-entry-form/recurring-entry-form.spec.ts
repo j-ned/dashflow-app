@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { RecurringEntryForm } from './recurring-entry-form';
 import { BankAccount } from '../../domain/models/bank-account.model';
+import { itemAt } from '@shared/testing/item-at';
 
 type RecurringEntryModel = {
   label: string;
@@ -248,8 +249,8 @@ describe('RecurringEntryForm : ÉDITION prélèvement → livret (repro bug)', (
     // 2e radio = « Vers un de mes comptes »
     const radios = el.querySelectorAll<HTMLInputElement>('input[type="radio"][name="destination"]');
     expect(radios.length).toBe(2);
-    radios[1].click();
-    radios[1].dispatchEvent(new Event('change'));
+    itemAt(radios, 1).click();
+    itemAt(radios, 1).dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     const select = el.querySelector<HTMLSelectElement>('#re-to-account');
@@ -269,8 +270,8 @@ describe('RecurringEntryForm : ÉDITION prélèvement → livret (repro bug)', (
     const el: HTMLElement = fixture.nativeElement;
 
     const radios = el.querySelectorAll<HTMLInputElement>('input[type="radio"][name="destination"]');
-    radios[1].click();
-    radios[1].dispatchEvent(new Event('change'));
+    itemAt(radios, 1).click();
+    itemAt(radios, 1).dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     // toAccountId requis-mais-vide : le bouton est désactivé (correct) MAIS il faut un feedback.

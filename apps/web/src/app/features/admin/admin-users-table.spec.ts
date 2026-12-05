@@ -4,6 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AdminUsersTable } from './admin-users-table';
 import { anAdminUser } from '@core/admin/admin.builder';
 import type { AdminUserView } from '@core/admin/admin.types';
+import { itemAt } from '@shared/testing/item-at';
 
 describe('AdminUsersTable', () => {
   let fixture: ComponentFixture<AdminUsersTable>;
@@ -55,7 +56,7 @@ describe('AdminUsersTable', () => {
     ]);
     const boxes = el.querySelectorAll('[data-testid="admin-select-user"]');
     expect(boxes).toHaveLength(1);
-    expect(boxes[0].closest('tr')?.getAttribute('data-user-id')).toBe('old');
+    expect(itemAt(boxes, 0).closest('tr')?.getAttribute('data-user-id')).toBe('old');
   });
 
   it('émet toggleSelect au clic et reflète la sélection reçue', () => {

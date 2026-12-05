@@ -9,6 +9,7 @@ import {
 } from './auto-post';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { AccountTransaction } from './models/account-transaction.model';
+import { itemAt } from '@shared/testing/item-at';
 
 const entry = (p: Partial<RecurringEntry>): RecurringEntry => ({
   id: 'r1',
@@ -77,12 +78,14 @@ describe('duePostings', () => {
   });
 
   it('mappe la direction selon le type', () => {
-    expect(duePostings([entry({ type: 'income', dayOfMonth: 5 })], [], CTX)[0].direction).toBe(
-      'income',
-    );
     expect(
-      duePostings([entry({ type: 'transfer', toAccountId: 'b', dayOfMonth: 5 })], [], CTX)[0]
-        .direction,
+      itemAt(duePostings([entry({ type: 'income', dayOfMonth: 5 })], [], CTX), 0).direction,
+    ).toBe('income');
+    expect(
+      itemAt(
+        duePostings([entry({ type: 'transfer', toAccountId: 'b', dayOfMonth: 5 })], [], CTX),
+        0,
+      ).direction,
     ).toBe('transfer');
   });
 

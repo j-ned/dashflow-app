@@ -5,6 +5,7 @@ import { computeForecast } from './forecast-delta';
 import { monthIncome } from './month-income';
 import { buildPendingCharges } from './pending-charges';
 import { isIncomeCharge } from './pending-charge';
+import { valueAt } from '@shared/testing/item-at';
 
 const MONTH = '2026-09';
 
@@ -136,9 +137,9 @@ describe('revenu à montant variable', () => {
     it('salaire variable : proposé sans montant ; revenu fixe et prélèvement : préremplis', () => {
       const charges = pending([salary, pension]);
       const byId = Object.fromEntries(charges.map((c) => [c.entry.id, c]));
-      expect(byId['salaire'].suggestedAmount).toBeNull();
-      expect(byId['pension'].suggestedAmount).toBe(300);
-      expect(byId['loyer'].suggestedAmount).toBe(600);
+      expect(valueAt(byId, 'salaire').suggestedAmount).toBeNull();
+      expect(valueAt(byId, 'pension').suggestedAmount).toBe(300);
+      expect(valueAt(byId, 'loyer').suggestedAmount).toBe(600);
       expect(charges.filter(isIncomeCharge).map((c) => c.entry.id)).toEqual(['salaire', 'pension']);
     });
   });

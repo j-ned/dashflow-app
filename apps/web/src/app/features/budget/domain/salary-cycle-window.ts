@@ -1,3 +1,4 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import { addMoney } from './money';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { AccountTransaction } from './models/account-transaction.model';
@@ -21,7 +22,7 @@ function shiftMonth(year: number, month: number, delta: number): [number, number
 }
 
 function dayBefore(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const [y, m, d] = isoDateParts(iso);
   const date = new Date(Date.UTC(y, m - 1, d - 1));
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
@@ -31,7 +32,7 @@ function dayBefore(iso: string): string {
  * le cycle va du 30 octobre au 29 novembre. Salaire le 1er : c'est exactement le mois civil.
  */
 export function salaryCycleWindow(today: string, salaryDay: number): CycleWindow {
-  const [y, m] = today.split('-').map(Number) as [number, number];
+  const [y, m] = isoDateParts(today);
   const payThisMonth = dateInMonth(y, m, salaryDay);
   const startMonth = today >= payThisMonth ? [y, m] : shiftMonth(y, m, -1);
   const [sy, sm] = startMonth as [number, number];
@@ -50,7 +51,7 @@ export function salaryCycleWindow(today: string, salaryDay: number): CycleWindow
  */
 export function occurrenceIn(entry: RecurringEntry, cycle: CycleWindow): string | null {
   if (entry.dayOfMonth != null) {
-    const [sy, sm] = cycle.start.split('-').map(Number) as [number, number];
+    const [sy, sm] = isoDateParts(cycle.start);
     // Un cycle couvre au plus deux mois civils : celui de son début et le suivant.
     for (const [y, m] of [[sy, sm], shiftMonth(sy, sm, 1)] as const) {
       const date = dateInMonth(y, m, entry.dayOfMonth);

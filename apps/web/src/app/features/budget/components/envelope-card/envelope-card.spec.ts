@@ -3,6 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { describe, expect, it } from 'vitest';
 import { Envelope } from '../../domain/models/envelope.model';
 import { EnvelopeCard } from './envelope-card';
+import { itemAt } from '@shared/testing/item-at';
 
 const ENV: Envelope = {
   id: 'e1',
@@ -52,9 +53,9 @@ describe('EnvelopeCard', () => {
 
     const buttons = el.querySelectorAll<HTMLButtonElement>('div.mt-auto button');
     // ordre dans le footer carte : Créditer, Éditer, Supprimer
-    buttons[0].click();
-    buttons[1].click();
-    buttons[2].click();
+    itemAt(buttons, 0).click();
+    itemAt(buttons, 1).click();
+    itemAt(buttons, 2).click();
 
     expect(credited).toBe(true);
     expect(edited).toBe(true);

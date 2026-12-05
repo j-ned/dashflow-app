@@ -1,3 +1,4 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { AccountTransaction } from './models/account-transaction.model';
 import { PendingCharge } from './pending-charge';
@@ -17,7 +18,7 @@ export type PendingChargesInput = {
 };
 
 function previousMonthOf(month: string): string {
-  const [y, m] = month.split('-').map(Number);
+  const [y, m] = isoDateParts(month);
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
 }
 

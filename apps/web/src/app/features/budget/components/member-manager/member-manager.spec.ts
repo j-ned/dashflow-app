@@ -7,6 +7,7 @@ import { ConfirmService } from '@shared/components/confirm-dialog/confirm-dialog
 import { MemberGateway } from '../../domain/gateways/member.gateway';
 import { Member } from '../../domain/models/member.model';
 import { MemberManager } from './member-manager';
+import { itemAt } from '@shared/testing/item-at';
 
 const LEA: Member = { id: 'm1', firstName: 'Léa', lastName: 'Martin', color: null };
 
@@ -83,7 +84,7 @@ describe('MemberManager.remove', () => {
       'budget.members.footprint.prescriptions',
       expect.anything(),
     );
-    const second = confirm.mock.calls[1][0];
+    const second = itemAt(confirm.mock.calls, 1)[0];
     expect(second.message).toContain('budget.members.medicalDeleteMessage');
     expect(second.message).toContain('Léa Martin');
     expect(second.confirmLabel).toBe('budget.members.medicalDeleteConfirm');

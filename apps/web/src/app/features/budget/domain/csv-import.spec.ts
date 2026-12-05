@@ -34,6 +34,12 @@ describe('parseDate', () => {
   it('MM/DD/YYYY', () => {
     expect(parseDate('06/01/2026', 'MM/DD/YYYY')).toBe('2026-06-01');
   });
+  it.each([
+    ['', 'DD/MM/YYYY'],
+    ['2026', 'MM/DD/YYYY'],
+  ] as const)('date sans jour ni mois (%j, %s) : lève une erreur', (raw, format) => {
+    expect(() => parseDate(raw, format)).toThrow();
+  });
 });
 
 describe('mapRows', () => {

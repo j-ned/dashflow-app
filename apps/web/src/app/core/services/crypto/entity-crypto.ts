@@ -45,9 +45,9 @@ export class RowReferenceError extends BlobBindingError {
 }
 
 export type EncryptOptions = {
-  rowId?: string;
+  rowId?: string | undefined;
   /** Références portées par l'URL et non par le corps (compte d'une opération, enveloppe…). */
-  refs?: Readonly<Record<string, string>>;
+  refs?: Readonly<Record<string, string>> | undefined;
 };
 
 export async function encryptEntity<T extends Record<string, unknown>>(

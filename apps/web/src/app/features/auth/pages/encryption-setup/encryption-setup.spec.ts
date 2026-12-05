@@ -8,6 +8,7 @@ import { AuthStore } from '../../auth.store';
 import { AuthEncryptionStore } from '../../auth-encryption.store';
 import { AuthUser } from '../../domain/models/auth-user.model';
 import { EncryptionSetup } from './encryption-setup';
+import { itemAt, valueAt } from '@shared/testing/item-at';
 
 type Cmp = {
   migrateData: () => Promise<void>;
@@ -108,13 +109,13 @@ describe('EncryptionSetup : migration E2EE (F003)', () => {
     await cmp.migrateData();
 
     expect(cmp.step()).toBe('done');
-    const data = migrateEncryption.mock.calls[0][0] as Record<
+    const data = itemAt(migrateEncryption.mock.calls, 0)[0] as Record<
       string,
       { id: string; encryptedData: string }[]
     >;
     expect(data['accountTransactions']).toHaveLength(1);
-    expect(data['accountTransactions'][0].id).toBe('tx-1');
-    const blob = data['accountTransactions'][0].encryptedData;
+    expect(itemAt(valueAt(data, 'accountTransactions'), 0).id).toBe('tx-1');
+    const blob = itemAt(valueAt(data, 'accountTransactions'), 0).encryptedData;
     expect(blob).not.toContain('42.50');
     expect(blob).not.toContain('Courses');
     // La transaction est bien chiffrée avec la clé maîtresse : on la relit.

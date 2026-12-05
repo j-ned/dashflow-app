@@ -21,6 +21,13 @@ export type BudgetCategory = {
   readonly color: string;
 };
 
+const OTHER_CATEGORY: BudgetCategory = {
+  key: 'other',
+  label: 'Autre',
+  i18nKey: 'budget.analytics.category.other',
+  color: 'var(--color-text-muted)',
+};
+
 export const BUDGET_CATEGORIES: readonly BudgetCategory[] = [
   {
     key: 'housing',
@@ -76,15 +83,8 @@ export const BUDGET_CATEGORIES: readonly BudgetCategory[] = [
     i18nKey: 'budget.analytics.category.repayment',
     color: 'var(--color-ib-pink)',
   },
-  {
-    key: 'other',
-    label: 'Autre',
-    i18nKey: 'budget.analytics.category.other',
-    color: 'var(--color-text-muted)',
-  },
+  OTHER_CATEGORY,
 ];
-
-const OTHER_CATEGORY = BUDGET_CATEGORIES[BUDGET_CATEGORIES.length - 1];
 
 const BY_FOLDED_LABEL = new Map<string, BudgetCategory>(
   BUDGET_CATEGORIES.map((category) => [foldText(category.label), category]),

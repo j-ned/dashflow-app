@@ -12,7 +12,7 @@ import type {
 } from './admin.types';
 
 type LoadUsersOpts = {
-  search?: string;
+  search?: string | undefined;
   page?: number;
   pageSize?: number;
 };

@@ -466,16 +466,18 @@ export class CommandPalette {
     switch (e.key) {
       case 'ArrowDown': {
         e.preventDefault();
-        const next = (currentIdx + 1) % list.length;
-        this.activeId.set(list[next].id);
-        this.scrollToActive(list[next].id);
+        const next = list[(currentIdx + 1) % list.length];
+        if (!next) break;
+        this.activeId.set(next.id);
+        this.scrollToActive(next.id);
         break;
       }
       case 'ArrowUp': {
         e.preventDefault();
-        const prev = (currentIdx - 1 + list.length) % list.length;
-        this.activeId.set(list[prev].id);
-        this.scrollToActive(list[prev].id);
+        const prev = list[(currentIdx - 1 + list.length) % list.length];
+        if (!prev) break;
+        this.activeId.set(prev.id);
+        this.scrollToActive(prev.id);
         break;
       }
       case 'Enter': {

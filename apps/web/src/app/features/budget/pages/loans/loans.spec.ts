@@ -11,6 +11,7 @@ import { ConfirmService } from '@shared/components/confirm-dialog/confirm-dialog
 import { Celebration } from '@shared/components/celebration/celebration';
 import { Loan } from '../../domain/models/loan.model';
 import { Loans } from './loans';
+import { itemAt } from '@shared/testing/item-at';
 
 const LENT: Loan = {
   id: 'l1',
@@ -160,7 +161,7 @@ describe('Loans', () => {
     expect(recordPaymentGw).toHaveBeenCalled();
     expect(success).toHaveBeenCalledWith('budget.loan.messages.paymentRecorded');
     expect(recurringCreate).toHaveBeenCalledTimes(1);
-    const payload = recurringCreate.mock.calls[0][0] as { type: string };
+    const payload = itemAt(recurringCreate.mock.calls, 0)[0] as { type: string };
     expect(payload.type).toBe('income');
   });
 
@@ -168,7 +169,7 @@ describe('Loans', () => {
     const { cmp, recurringCreate } = make();
     cmp.selectedLoan.set(BORROWED);
     await cmp.recordPayment({ amount: 50, date: '2026-06-01', accountId: 'acc1', note: null });
-    const payload = recurringCreate.mock.calls[0][0] as { type: string };
+    const payload = itemAt(recurringCreate.mock.calls, 0)[0] as { type: string };
     expect(payload.type).toBe('spending');
   });
 

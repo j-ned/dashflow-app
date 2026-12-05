@@ -21,7 +21,7 @@ export class BalanceCheckStore {
 
   checkedAt(accountId: string): number | null {
     const known = this._checkedAt();
-    return accountId in known ? known[accountId] : read(accountId);
+    return accountId in known ? (known[accountId] ?? null) : read(accountId);
   }
 
   markChecked(accountId: string, now = Date.now()): void {

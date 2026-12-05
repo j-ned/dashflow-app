@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { AccountTransaction } from './models/account-transaction.model';
 import { buildPendingCharges } from './pending-charges';
+import { itemAt } from '@shared/testing/item-at';
 
 function re(over: Partial<RecurringEntry>): RecurringEntry {
   return {
@@ -51,7 +52,10 @@ describe('buildPendingCharges', () => {
   });
 
   it('mappe direction income', () => {
-    const inc = buildPendingCharges({ ...BASE, incomes: [re({ id: 'i', type: 'income' })] })[0];
+    const inc = itemAt(
+      buildPendingCharges({ ...BASE, incomes: [re({ id: 'i', type: 'income' })] }),
+      0,
+    );
     expect(inc.direction).toBe('income');
   });
 
@@ -164,7 +168,7 @@ describe('buildPendingCharges', () => {
         currentMonth: '2026-10',
       });
 
-      expect(charges[0].suggestedDate).toBe('2026-09-30');
+      expect(itemAt(charges, 0).suggestedDate).toBe('2026-09-30');
     });
   });
 

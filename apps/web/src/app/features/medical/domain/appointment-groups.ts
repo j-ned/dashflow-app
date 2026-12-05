@@ -1,3 +1,4 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import { Appointment } from './models/appointment.model';
 
 export type AppointmentGroupKey = 'thisWeek' | 'later' | 'past';
@@ -18,7 +19,7 @@ export function localIsoDate(date: Date): string {
 }
 
 function addDays(isoDate: string, days: number): string {
-  const [year, month, day] = isoDate.split('-').map(Number);
+  const [year, month, day] = isoDateParts(isoDate);
   return localIsoDate(new Date(year, month - 1, day + days));
 }
 

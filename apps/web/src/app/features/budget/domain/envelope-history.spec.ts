@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Envelope } from './models/envelope.model';
 import { EnvelopeTransaction } from './models/envelope-transaction.model';
 import { buildEnvelopeHistories } from './envelope-history';
+import { itemAt } from '@shared/testing/item-at';
 
 function env(over: Partial<Envelope> = {}): Envelope {
   return {
@@ -32,8 +33,8 @@ describe('buildEnvelopeHistories', () => {
     );
     const entries = result.get('e1')!;
     expect(entries.map((e) => e.tx.id)).toEqual(['recent', 'old']);
-    expect(entries[0].balanceAfter).toBe(300);
-    expect(entries[1].balanceAfter).toBe(250);
+    expect(itemAt(entries, 0).balanceAfter).toBe(300);
+    expect(itemAt(entries, 1).balanceAfter).toBe(250);
   });
 
   it('exclut les transactions à montant 0 (snapshots E2EE legacy)', () => {

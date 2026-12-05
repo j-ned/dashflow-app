@@ -141,10 +141,12 @@ export class AreaChart {
 
   protected readonly areaPath = computed(() => {
     const pts = this.plotPoints();
-    if (pts.length === 0) return '';
+    const first = pts[0];
+    const last = pts.at(-1);
+    if (!first || !last) return '';
     const { bottom } = this.chartArea();
     const line = this.linePath();
-    return `${line} L${pts[pts.length - 1].x},${bottom} L${pts[0].x},${bottom} Z`;
+    return `${line} L${last.x},${bottom} L${first.x},${bottom} Z`;
   });
 
   protected readonly gridLines = computed(() => {

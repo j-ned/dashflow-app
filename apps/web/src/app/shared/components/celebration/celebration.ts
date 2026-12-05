@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, Injectable, signal } from '@angular/core';
+import { cyclicAt } from '@shared/utils/cyclic-at';
 
 // ── Types ──
 
@@ -30,7 +31,7 @@ const PARTICLE_COLORS = [
 function buildParticles(): ConfettiParticle[] {
   return Array.from({ length: PARTICLE_COUNT }, () => ({
     left: Math.random() * 100,
-    color: PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)],
+    color: cyclicAt(PARTICLE_COLORS, Math.floor(Math.random() * PARTICLE_COLORS.length)),
     delay: Math.random() * 200,
     drift: (Math.random() - 0.5) * 200,
     rotate: Math.random() * 720 - 360,

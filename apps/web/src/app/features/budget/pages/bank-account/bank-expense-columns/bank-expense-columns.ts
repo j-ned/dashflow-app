@@ -390,9 +390,10 @@ export class BankExpenseColumns {
     afterNextRender(() => {
       const el = this._refCard()?.nativeElement;
       if (!el) return;
-      const ro = new ResizeObserver(([entry]) =>
-        this.refCardHeight.set(entry.borderBoxSize[0].blockSize),
-      );
+      const ro = new ResizeObserver(([entry]) => {
+        const box = entry?.borderBoxSize[0];
+        if (box) this.refCardHeight.set(box.blockSize);
+      });
       ro.observe(el);
     });
   }

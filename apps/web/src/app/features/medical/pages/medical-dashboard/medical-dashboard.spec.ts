@@ -14,6 +14,7 @@ import { Prescription } from '../../domain/models/prescription.model';
 import { Medication } from '../../domain/models/medication.model';
 import { Practitioner } from '../../domain/models/practitioner.model';
 import { MedicalDashboard } from './medical-dashboard';
+import { itemAt } from '@shared/testing/item-at';
 
 // Narrow view of the protected/private surface we characterize.
 type PatientSummary = {
@@ -207,11 +208,13 @@ describe('MedicalDashboard', () => {
       });
 
       // Aujourd'hui = 2026-06-07 : le RDV du jour passe le filtre `date >= today`.
-      expect(cmp.patientSummaries()[0].nextAppointments.map((a) => a.id)).toEqual(['todayAppt']);
+      expect(itemAt(cmp.patientSummaries(), 0).nextAppointments.map((a) => a.id)).toEqual([
+        'todayAppt',
+      ]);
 
       // Franchit minuit UTC -> today devient 2026-06-08, le RDV d'hier sort (sans refetch ni CD manuel).
       vi.advanceTimersByTime(13 * 60 * 60 * 1000);
-      expect(cmp.patientSummaries()[0].nextAppointments).toHaveLength(0);
+      expect(itemAt(cmp.patientSummaries(), 0).nextAppointments).toHaveLength(0);
     } finally {
       vi.useRealTimers();
     }
@@ -232,7 +235,7 @@ describe('MedicalDashboard', () => {
         ],
       });
 
-      const next = cmp.patientSummaries()[0].nextAppointments;
+      const next = itemAt(cmp.patientSummaries(), 0).nextAppointments;
       expect(next.map((a) => a.id)).toEqual(['f1', 'f2', 'f3']); // trié, cap 3, exclusions
     });
 
@@ -245,7 +248,7 @@ describe('MedicalDashboard', () => {
         ],
       });
 
-      expect(cmp.patientSummaries()[0].nextAppointments.map((a) => a.id)).toEqual([
+      expect(itemAt(cmp.patientSummaries(), 0).nextAppointments.map((a) => a.id)).toEqual([
         'early',
         'late',
       ]);
@@ -257,7 +260,7 @@ describe('MedicalDashboard', () => {
         appointments: [appointment({ id: 'other', patientId: 'p2' })],
       });
 
-      expect(cmp.patientSummaries()[0].nextAppointments).toHaveLength(0);
+      expect(itemAt(cmp.patientSummaries(), 0).nextAppointments).toHaveLength(0);
     });
   });
 
@@ -274,7 +277,7 @@ describe('MedicalDashboard', () => {
         ],
       });
 
-      const active = cmp.patientSummaries()[0].activePrescriptions;
+      const active = itemAt(cmp.patientSummaries(), 0).activePrescriptions;
       // issuedDate desc: recent(2024-12) > noEnd(2024-06) > mid(2024-03) > old(2024-01), cap 3
       expect(active.map((p) => p.id)).toEqual(['recent', 'noEnd', 'mid']);
     });
@@ -287,11 +290,11 @@ describe('MedicalDashboard', () => {
         medications: [okMed({ id: 'ok' }), lowMed({ id: 'low' })],
       });
 
-      const summary = cmp.patientSummaries()[0];
+      const summary = itemAt(cmp.patientSummaries(), 0);
       // lowMed a daysRemaining 0 -> en premier
-      expect(summary.medications[0].id).toBe('low');
-      expect(summary.medications[0].isLow).toBe(true);
-      expect(summary.medications[1].isLow).toBe(false);
+      expect(itemAt(summary.medications, 0).id).toBe('low');
+      expect(itemAt(summary.medications, 0).isLow).toBe(true);
+      expect(itemAt(summary.medications, 1).isLow).toBe(false);
       expect(summary.lowStockCount).toBe(1);
     });
   });

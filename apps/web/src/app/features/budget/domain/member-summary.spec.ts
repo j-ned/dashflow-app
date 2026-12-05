@@ -4,6 +4,7 @@ import { Envelope } from './models/envelope.model';
 import { Loan } from './models/loan.model';
 import { Member } from './models/member.model';
 import { RecurringEntry } from './models/recurring-entry.model';
+import { itemAt } from '@shared/testing/item-at';
 
 const CLOCK = { currentMonth: '2026-06', today: 15 };
 const entry = (p: Partial<RecurringEntry>): RecurringEntry => ({
@@ -57,15 +58,15 @@ describe('buildMemberSummaries', () => {
     );
 
     expect(out).toHaveLength(1);
-    expect(out[0].id).toBe('m1');
-    expect(out[0].label).toBe('Alice Martin');
-    expect(out[0].initials).toBe('AM');
-    expect(out[0].monthlyExpenses.map((e) => e.id)).toEqual(['e2', 'e3']);
-    expect(out[0].totalIncome).toBe(2000);
-    expect(out[0].totalMonthlyExpenses).toBe(600);
-    expect(out[0].monthlyAnnualExpenses).toBe(100);
-    expect(out[0].totalSpendings).toBe(60);
-    expect(out[0].remaining).toBe(1240);
+    expect(itemAt(out, 0).id).toBe('m1');
+    expect(itemAt(out, 0).label).toBe('Alice Martin');
+    expect(itemAt(out, 0).initials).toBe('AM');
+    expect(itemAt(out, 0).monthlyExpenses.map((e) => e.id)).toEqual(['e2', 'e3']);
+    expect(itemAt(out, 0).totalIncome).toBe(2000);
+    expect(itemAt(out, 0).totalMonthlyExpenses).toBe(600);
+    expect(itemAt(out, 0).monthlyAnnualExpenses).toBe(100);
+    expect(itemAt(out, 0).totalSpendings).toBe(60);
+    expect(itemAt(out, 0).remaining).toBe(1240);
   });
 
   it('multi-membres : partagé réclamé par accountId, global en tête, labels injectés', () => {
@@ -108,10 +109,10 @@ describe('buildMemberSummaries', () => {
     );
 
     expect(out).toHaveLength(3);
-    expect(out[0].id).toBeNull();
-    expect(out[0].label).toBe('GLOBAL');
-    expect(out[0].initials).toBe('GL');
-    expect(out[0].totalMonthlyExpenses).toBe(50);
+    expect(itemAt(out, 0).id).toBeNull();
+    expect(itemAt(out, 0).label).toBe('GLOBAL');
+    expect(itemAt(out, 0).initials).toBe('GL');
+    expect(itemAt(out, 0).totalMonthlyExpenses).toBe(50);
     expect(out.find((s) => s.id === 'm1')!.totalMonthlyExpenses).toBe(100);
     expect(out.find((s) => s.id === 'm2')!.totalIncome).toBe(1500);
   });
@@ -128,8 +129,8 @@ describe('buildMemberSummaries', () => {
       },
       CLOCK,
     );
-    expect(out[0].incomes.map((e) => e.id)).toEqual(['cur']);
-    expect(out[0].totalIncome).toBe(10);
+    expect(itemAt(out, 0).incomes.map((e) => e.id)).toEqual(['cur']);
+    expect(itemAt(out, 0).totalIncome).toBe(10);
   });
 
   it('isExpensePassed reflète le cycle salaire (salaire 25, aujourd’hui 15)', () => {
@@ -144,8 +145,8 @@ describe('buildMemberSummaries', () => {
     const after25 = entry({ dayOfMonth: 28 });
     const beforeToday = entry({ dayOfMonth: 10 });
     const between = entry({ dayOfMonth: 20 });
-    expect(out[0].isExpensePassed(after25)).toBe(true);
-    expect(out[0].isExpensePassed(beforeToday)).toBe(true);
-    expect(out[0].isExpensePassed(between)).toBe(false);
+    expect(itemAt(out, 0).isExpensePassed(after25)).toBe(true);
+    expect(itemAt(out, 0).isExpensePassed(beforeToday)).toBe(true);
+    expect(itemAt(out, 0).isExpensePassed(between)).toBe(false);
   });
 });

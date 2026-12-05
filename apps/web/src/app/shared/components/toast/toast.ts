@@ -11,11 +11,11 @@ type ToastParams = Record<string, string | number>;
 type Toast = {
   readonly id: number;
   readonly key: string;
-  readonly params?: ToastParams;
+  readonly params?: ToastParams | undefined;
   readonly type: ToastType;
   readonly duration: number;
   readonly leaving: boolean;
-  readonly action?: ToastAction;
+  readonly action?: ToastAction | undefined;
 };
 
 /** Bouton d'action dans le toast (ex. « Annuler » après une suppression) : l'exécuter ferme le toast. */
@@ -26,7 +26,7 @@ export type ToastAction = {
 
 type ToastConfig = {
   duration?: number;
-  action?: ToastAction;
+  action?: ToastAction | undefined;
 };
 
 const TOAST_ICONS: Record<ToastType, IconName> = {

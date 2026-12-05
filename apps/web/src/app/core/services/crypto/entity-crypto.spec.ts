@@ -6,6 +6,7 @@ import {
   decryptEntity,
   decryptEntities,
 } from './entity-crypto';
+import { itemAt } from '@shared/testing/item-at';
 
 describe('entity-crypto', () => {
   let key: CryptoKey;
@@ -203,7 +204,7 @@ describe('entity-crypto : références scellées dans le blob', () => {
 
     const list = await decryptEntities<typeof appointment>([good, tampered], key);
     expect(list).toHaveLength(1);
-    expect(list[0].patientId).toBe('pat-A');
+    expect(itemAt(list, 0).patientId).toBe('pat-A');
 
     const moved = { ...good, id: 'rdv-2' };
     await expect(decryptEntities([good, moved], key)).rejects.toBeInstanceOf(BlobBindingError);

@@ -1,3 +1,4 @@
+import { isoDateParts } from '@shared/utils/local-date';
 import { RecurringEntry } from './models/recurring-entry.model';
 import { AccountTransaction } from './models/account-transaction.model';
 import { isRecurrencePosted } from './account-balance';
@@ -43,8 +44,8 @@ export const isAutoEntry = (entry: RecurringEntry): boolean =>
 /** Liste des mois 'YYYY-MM' de `from` à `to` inclus (from ≤ to). */
 function monthsBetween(from: string, to: string): string[] {
   const months: string[] = [];
-  let [y, m] = from.split('-').map(Number);
-  const [ty, tm] = to.split('-').map(Number);
+  let [y, m] = isoDateParts(from);
+  const [ty, tm] = isoDateParts(to);
   while (y < ty || (y === ty && m <= tm)) {
     months.push(`${y}-${String(m).padStart(2, '0')}`);
     m += 1;
