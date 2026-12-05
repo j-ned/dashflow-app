@@ -149,6 +149,11 @@ type ReviewRow = {
         <p class="text-sm font-medium text-text-primary">
           {{ 'budget.transactions.import.step3' | transloco }}
         </p>
+        @if (skippedRows() > 0) {
+          <p class="text-xs text-ib-orange" role="status">
+            {{ 'budget.transactions.import.skipped' | transloco: { count: skippedRows() } }}
+          </p>
+        }
 
         <div class="overflow-x-auto rounded-lg border border-border">
           <table class="w-full text-sm">
@@ -256,6 +261,7 @@ export class CsvImportWizard {
   });
   protected readonly reviewRows = signal<ReviewRow[]>([]);
   protected readonly readError = signal(false);
+  protected readonly skippedRows = signal(0);
   protected readonly categoryGroups = CATEGORY_GROUPS;
 
   protected readonly amountSignedCol = computed(() => {
@@ -286,8 +292,9 @@ export class CsvImportWizard {
   }
 
   protected buildReview(): void {
-    const mapped = mapRows(this.rawRows(), this.mapping());
-    const flagged = markDuplicates(mapped, this.existing());
+    const { transactions, skipped } = mapRows(this.rawRows(), this.mapping());
+    this.skippedRows.set(skipped);
+    const flagged = markDuplicates(transactions, this.existing());
     this.reviewRows.set(
       flagged.map((t) => ({ ...t, category: suggestCategory(t.label), selected: !t.duplicate })),
     );

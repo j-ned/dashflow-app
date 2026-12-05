@@ -1437,6 +1437,7 @@
         "duplicate": "doublon",
         "selected": "sélectionnées",
         "readError": "Lecture du fichier impossible",
+        "skipped": "{{count}} ligne(s) écartée(s) : date absente ou illisible (ligne de total, de solde…)",
         "confirm": "Importer {{count}} transactions"
       },
       "directionLabel": "Type de mouvement",
