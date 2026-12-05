@@ -58,13 +58,11 @@ export class ApiClient {
             const next = res.headers.get(NEXT_CURSOR_HEADER);
             if (!next) return of(items);
             if (n + 1 >= MAX_PAGES) {
-              return throwError(
-                (): ApiError => ({
-                  status: 0,
-                  message: 'Liste trop longue : pagination interrompue',
-                  code: 'PAGINATION_OVERFLOW',
-                }),
-              );
+              return throwError((): ApiError => ({
+                status: 0,
+                message: 'Liste trop longue : pagination interrompue',
+                code: 'PAGINATION_OVERFLOW',
+              }));
             }
             return page(next, items, n + 1);
           }),

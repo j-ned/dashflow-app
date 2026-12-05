@@ -32,10 +32,7 @@ export type AdminUserView = {
 };
 
 export type NoticeSkipReason =
-  | 'not_found'
-  | 'not_eligible'
-  | 'cooldown'
-  | 'send_failed';
+  'not_found' | 'not_eligible' | 'cooldown' | 'send_failed';
 
 export type SendNoticesResult = {
   reason: NoticeReason;
@@ -44,11 +41,7 @@ export type SendNoticesResult = {
 };
 
 export type DeleteSkipReason =
-  | 'not_found'
-  | 'self'
-  | 'admin'
-  | 'demo'
-  | 'verified';
+  'not_found' | 'self' | 'admin' | 'demo' | 'verified';
 
 export type DeleteUsersResult = {
   deleted: { id: string; email: string }[];

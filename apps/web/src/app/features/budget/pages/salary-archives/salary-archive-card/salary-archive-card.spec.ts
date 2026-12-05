@@ -76,11 +76,9 @@ describe('SalaryArchiveCard', () => {
     const el = fixture.nativeElement as HTMLElement;
     const btns = [...el.querySelectorAll('button')];
     const edit = btns.find((b) => b.getAttribute('aria-label')?.includes('editAria')) as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     const del = btns.find((b) => b.getAttribute('aria-label')?.includes('deleteAria')) as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     edit?.click();
     del?.click();
     expect(edited).toBe(true);

@@ -102,8 +102,7 @@ export class HttpAuthGateway {
   /** Reset d'un compte chiffré : clé maîtresse ré-emballée, ou effacement si la clé de récupération est perdue. */
   resetPasswordWithRecovery(
     body: { email: string; code: string; newPassword: string } & (
-      | { newSalt: string; newWrappedMasterKey: string }
-      | { wipe: true }
+      { newSalt: string; newWrappedMasterKey: string } | { wipe: true }
     ),
   ): Observable<void> {
     return this.api.post('/auth/reset-password-with-recovery', body);
