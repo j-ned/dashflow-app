@@ -16,14 +16,18 @@ const RECURRING_TYPES = [
 
 // Cohérences inter-champs (doublées par des CHECK en base ; l'update partiel s'appuie sur eux).
 const notSelfTransfer = {
-  check: (d: { accountId?: string | null; toAccountId?: string | null }) =>
-    !d.accountId || !d.toAccountId || d.accountId !== d.toAccountId,
+  check: (d: {
+    accountId?: string | null | undefined;
+    toAccountId?: string | null | undefined;
+  }) => !d.accountId || !d.toAccountId || d.accountId !== d.toAccountId,
   message: "Un virement ne peut pas cibler le compte d'origine",
   path: ['toAccountId'],
 };
 const endAfterStart = {
-  check: (d: { date?: string | null; endDate?: string | null }) =>
-    !d.date || !d.endDate || d.endDate >= d.date,
+  check: (d: {
+    date?: string | null | undefined;
+    endDate?: string | null | undefined;
+  }) => !d.date || !d.endDate || d.endDate >= d.date,
   message: 'La date de fin ne peut pas précéder la date de début',
   path: ['endDate'],
 };

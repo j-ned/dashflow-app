@@ -50,8 +50,8 @@ const CODE_PATTERN = /code de (?:vérification|réinitialisation) est : (\S+)/;
 function mailBox(sink: SmtpSink): MailBox {
   return {
     get lastCode() {
-      for (let i = sink.messages.length - 1; i >= 0; i--) {
-        const code = CODE_PATTERN.exec(sink.messages[i].text)?.[1];
+      for (const message of sink.messages.toReversed()) {
+        const code = CODE_PATTERN.exec(message.text)?.[1];
         if (code) return code;
       }
       return '';
@@ -120,6 +120,7 @@ export async function startApi(
   const [cmd, ...args] = (opts.cmd ?? process.env.E2E_API_CMD ?? DEFAULT_CMD)
     .split(/\s+/)
     .filter(Boolean);
+  if (cmd === undefined) throw new Error('Commande de lancement de l’API vide');
 
   const child = spawn(cmd, args, {
     cwd: API_ROOT,

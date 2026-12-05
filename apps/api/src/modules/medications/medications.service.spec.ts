@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { defined } from '../../../test/support/defined';
 import { MedicationsService } from './medications.service';
 
 const makeMed = (overrides: Partial<Record<string, unknown>> = {}) => ({
@@ -38,8 +39,9 @@ describe('MedicationsService.alerts', () => {
     const { svc } = makeService([makeMed()]);
     const res = await svc.alerts('user-1');
     expect(res).toHaveLength(1);
-    expect(res[0].remainingQuantity).toBe(0);
-    expect(res[0].isLow).toBe(true);
+    const alert = defined(res[0], 'alerte');
+    expect(alert.remainingQuantity).toBe(0);
+    expect(alert.isLow).toBe(true);
   });
 
   it('stock large et récent : pas d’alerte', async () => {

@@ -47,7 +47,10 @@ export class TokenService {
   }
 
   async verify(token: string): Promise<JwtPayload> {
-    const p: Partial<JwtPayload> = await this.claimsFor(token, JWT_AUDIENCE);
+    const p: Readonly<Record<string, unknown>> = await this.claimsFor(
+      token,
+      JWT_AUDIENCE,
+    );
     if (typeof p.sub !== 'string' || typeof p.email !== 'string') {
       throw new Error('jwt_payload_invalid');
     }
@@ -63,7 +66,7 @@ export class TokenService {
   }
 
   async verifyMfaPending(token: string): Promise<MfaPendingPayload> {
-    const p: Partial<MfaPendingPayload> = await this.claimsFor(
+    const p: Readonly<Record<string, unknown>> = await this.claimsFor(
       token,
       MFA_PENDING_AUDIENCE,
     );
@@ -76,7 +79,7 @@ export class TokenService {
   private signFor(
     payload: object,
     audience: string,
-    expiresIn: jwt.SignOptions['expiresIn'],
+    expiresIn: NonNullable<jwt.SignOptions['expiresIn']>,
   ): Promise<string> {
     return new Promise((resolve, reject) =>
       jwt.sign(

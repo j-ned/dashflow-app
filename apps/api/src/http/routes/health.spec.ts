@@ -25,7 +25,11 @@ const limiterWith = (state: RedisState): RateLimiter => {
 };
 
 async function make(
-  opts: { token?: string; dbFails?: boolean; redis?: RedisState } = {},
+  opts: {
+    token?: string | undefined;
+    dbFails?: boolean;
+    redis?: RedisState;
+  } = {},
 ) {
   const execute = opts.dbFails
     ? vi.fn().mockRejectedValue(new Error('down'))

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { defined } from '../../test/support/defined';
 import { SecretCipherService } from './secret-cipher.service';
 import type { Env } from '../config/env.schema';
 
@@ -32,7 +33,9 @@ describe('SecretCipherService', () => {
   it('chiffré altéré ou déchiffré avec une autre clé → lève (GCM authentifie)', () => {
     const enc = svc.encrypt('SECRET');
     const parts = enc.split('.');
-    parts[2] = parts[2].replace(/^./, (c) => (c === 'A' ? 'B' : 'A'));
+    parts[2] = defined(parts[2], 'segment chiffré').replace(/^./, (c) =>
+      c === 'A' ? 'B' : 'A',
+    );
     expect(() => svc.decrypt(parts.join('.'))).toThrow();
     const other = new SecretCipherService(
       config({ TOTP_ENC_KEY: 'b'.repeat(64) }),

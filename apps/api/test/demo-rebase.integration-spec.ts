@@ -8,6 +8,8 @@ import { DemoService } from '../src/modules/demo/demo.service';
 import { computeMedicationStock } from '../src/modules/medications/medication-stock';
 import { today } from '../src/common/today';
 import type { Env } from '../src/config/env.schema';
+import { firstRow } from '../src/common/first-row';
+import { defined } from './support/defined';
 
 // Recalage temporel du démo, de bout en bout sur une vraie base : un jeu capturé il y a 100 jours
 // (via le vrai scripts/demo-seed-snapshot.sql) doit ressortir cohérent avec « aujourd'hui ».
@@ -51,17 +53,26 @@ describe('DemoService.reset : recalage temporel', () => {
       );
       return;
     }
-    const [u] = await client<{ id: string }[]>`
+    const u = firstRow(
+      await client<{ id: string }[]>`
       insert into users (email, display_name, is_demo_account, email_verified)
-      values (${`demo-rebase-${Date.now()}@dashflow.test`}, 'Démo', true, now()) returning id`;
+      values (${`demo-rebase-${Date.now()}@dashflow.test`}, 'Démo', true, now()) returning id`,
+      'insert users',
+    );
     demoId = u.id;
-    const [patient] = await client<{ id: string }[]>`
+    const patient = firstRow(
+      await client<{ id: string }[]>`
       insert into patients (user_id, first_name, last_name, birth_date, color)
-      values (${demoId}, 'Léa', 'Test', '2017-11-04', '#22aa88') returning id`;
-    const [practitioner] = await client<{ id: string }[]>`
+      values (${demoId}, 'Léa', 'Test', '2017-11-04', '#22aa88') returning id`,
+      'insert patients',
+    );
+    const practitioner = firstRow(
+      await client<{ id: string }[]>`
       insert into practitioners (user_id, name, type)
       values (${demoId}, 'Dr Martin', (select enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'practitioner_type' limit 1)::practitioner_type)
-      returning id`;
+      returning id`,
+      'insert practitioners',
+    );
     // Vu de la capture : un RDV passé (effectué), un le lendemain, un dans 60 jours.
     for (const [offset, status] of [
       [-30, 'completed'],
@@ -84,8 +95,11 @@ describe('DemoService.reset : recalage temporel', () => {
           (select enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'medication_type' limit 1)::medication_type,
           '1', ${quantity}, ${rate}, ${addDays(captured, offset)})`;
     }
-    const [account] = await client<{ id: string }[]>`
-      insert into bank_accounts (user_id, name, initial_balance) values (${demoId}, 'Compte joint', 3200) returning id`;
+    const account = firstRow(
+      await client<{ id: string }[]>`
+      insert into bank_accounts (user_id, name, initial_balance) values (${demoId}, 'Compte joint', 3200) returning id`,
+      'insert bank_accounts',
+    );
     await client`
       insert into recurring_entries (user_id, account_id, label, amount, type, day_of_month)
       values (${demoId}, ${account.id}, 'Salaire', 2850, 'income', 27),
@@ -121,7 +135,7 @@ describe('DemoService.reset : recalage temporel', () => {
       rows.filter((r) => r.status === 'scheduled' && r.date < now),
     ).toEqual([]);
     // 100 jours = 14 semaines pleines (98 j) : le RDV « dans 60 jours » reste à venir.
-    const last = rows[rows.length - 1];
+    const last = defined(rows.at(-1), 'dernier rendez-vous');
     expect(last.status).toBe('scheduled');
     expect(last.date >= addDays(captured, 60 + 98)).toBe(true);
     expect(last.date > now).toBe(true);
@@ -137,9 +151,12 @@ describe('DemoService.reset : recalage temporel', () => {
       Number(now.slice(0, 4)) * 12 +
       Number(now.slice(5, 7)) -
       (Number(captured.slice(0, 4)) * 12 + Number(captured.slice(5, 7)));
-    const [archive] = await client<
-      { month: string }[]
-    >`select month from salary_archives where user_id = ${demoId}`;
+    const archive = firstRow(
+      await client<
+        { month: string }[]
+      >`select month from salary_archives where user_id = ${demoId}`,
+      'select salary_archives',
+    );
     expect(archive.month).toBe(monthOf(captured, -2 + months));
 
     const previous = monthOf(now, -1);
@@ -159,7 +176,7 @@ describe('DemoService.reset : recalage temporel', () => {
     const lastDay = new Date(
       Date.UTC(Number(previous.slice(0, 4)), Number(previous.slice(5, 7)), 0),
     ).getUTCDate();
-    expect(txs[0].date).toBe(
+    expect(defined(txs[0], 'première transaction').date).toBe(
       `${previous}-${String(Math.min(31, lastDay)).padStart(2, '0')}`,
     );
   });

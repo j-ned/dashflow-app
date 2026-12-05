@@ -15,13 +15,13 @@ export const DEFAULT_PAGE_SIZE = 500;
 export const MAX_PAGE_SIZE = 1000;
 export const NEXT_CURSOR_HEADER = 'X-Next-Cursor';
 
-export type PageQuery = { limit?: number; after?: string };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
 const pageQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
   after: z.string().min(1).max(512).optional(),
 });
+export type PageQuery = z.infer<typeof pageQuerySchema>;
 
 export function parsePageQuery(query: unknown): PageQuery {
   const r = pageQuerySchema.safeParse(query ?? {});
@@ -67,10 +67,10 @@ export function toPage<T>(
 ): Page<T> {
   if (rows.length <= limit) return { items: rows, nextCursor: null };
   const items = rows.slice(0, limit);
-  return {
-    items,
-    nextCursor: encodeCursor(cursorOf(items[items.length - 1])),
-  };
+  const last = items.at(-1);
+  // Seul un `limit` < 1 (hors schéma de pagination) laisse `items` vide ici.
+  if (last === undefined) throw new Error('toPage : limit doit être ≥ 1');
+  return { items, nextCursor: encodeCursor(cursorOf(last)) };
 }
 
 // ── Keyset (created_at, id) ─────────────────────────────────────────────────────────────────

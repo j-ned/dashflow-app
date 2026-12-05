@@ -52,7 +52,10 @@ export function computeMedicationStock(
   now = new Date(),
 ): StockProjection {
   // Jour civil au fuseau des utilisateurs (le serveur tourne en UTC), cf. common/today.
-  const [ty, tm, td] = today(now).split('-').map(Number);
+  // `today()` formate toujours `YYYY-MM-DD` : les défauts (date invalide) ne servent qu'au typage.
+  const [ty = Number.NaN, tm = Number.NaN, td = Number.NaN] = today(now)
+    .split('-')
+    .map(Number);
   const today0 = new Date(ty, tm - 1, td);
   return projectStock(med, today0);
 }
@@ -65,7 +68,8 @@ function projectStock(med: StockInput, today: Date): StockProjection {
   const dailyRateH = toHundredths(Number(med.dailyRate));
   const skipDays = skipDaysOf(med.skipDays);
   const activeDaysPerWeek = 7 - skipDays.length;
-  const [y, m, d] = med.startDate.split('-').map(Number);
+  // `split` rend toujours au moins un élément : le défaut de `y` ne sert qu'au typage.
+  const [y = Number.NaN, m, d] = med.startDate.split('-').map(Number);
   const startDate = new Date(y, (m ?? 1) - 1, d ?? 1);
 
   const activeDaysSinceStart =

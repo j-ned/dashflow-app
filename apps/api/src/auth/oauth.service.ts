@@ -72,10 +72,12 @@ export class OAuthService {
     if (!p.email) throw new Error('oauth_no_email');
     // Un e-mail non vérifié chez Google ne prouve rien : refuser plutôt que lier un compte.
     if (p.verified_email !== true) throw new Error('oauth_email_unverified');
+    // `split` rend toujours au moins un élément : le défaut n'est là que pour le typage.
+    const [localPart = p.email] = p.email.split('@');
     return {
       googleId: p.id,
       email: p.email.toLowerCase(),
-      displayName: p.name ?? p.email.split('@')[0],
+      displayName: p.name ?? localPart,
     };
   }
 

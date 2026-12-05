@@ -27,8 +27,11 @@ const codeCard = (label: string, code: string): string => `
   </div>`;
 
 /** `CORS_ORIGIN` peut lister plusieurs origines séparées par des virgules : le site est la première. */
-export const webUrlFrom = (corsOrigin: string): string =>
-  corsOrigin.split(',')[0].trim().replace(/\/+$/, '');
+export const webUrlFrom = (corsOrigin: string): string => {
+  // `split` rend toujours au moins un élément : le défaut ne sert qu'au typage.
+  const [first = corsOrigin] = corsOrigin.split(',');
+  return first.trim().replace(/\/+$/, '');
+};
 
 export const verificationMessage = (code: string): MailMessage => ({
   subject: MAIL_SUBJECTS.verification,

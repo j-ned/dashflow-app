@@ -3,6 +3,7 @@ import request from 'supertest';
 import { startApi, type E2eApi } from './e2e/api-server';
 import * as OTPAuth from 'otpauth';
 import { authKey } from './auth-key';
+import { defined } from './support/defined';
 
 describe('Auth e2e', () => {
   let api: E2eApi;
@@ -293,7 +294,9 @@ describe('Auth e2e', () => {
       .send({
         email: email2,
         password: authKey('motdepasse-long-12'),
-        totpCode: backupCodes[0].toUpperCase().replace('-', ' '),
+        totpCode: defined(backupCodes[0], 'premier code de secours')
+          .toUpperCase()
+          .replace('-', ' '),
       })
       .expect(200);
     expect(viaBackup.body.backupCodesRemaining).toBe(9);

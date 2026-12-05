@@ -123,7 +123,7 @@ export class EnvelopesService extends OwnedCrudService<Envelope> {
     opts: {
       encryptedData?: string;
       amount?: number;
-      date?: string;
+      date?: string | undefined;
       note?: string | null;
     },
   ) {

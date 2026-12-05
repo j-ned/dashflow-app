@@ -60,7 +60,7 @@ export class AdminRepository {
   constructor(private readonly db: DrizzleDB) {}
 
   async listUsers(opts: {
-    search?: string;
+    search?: string | undefined;
     limit: number;
     offset: number;
   }): Promise<AdminUserRow[]> {

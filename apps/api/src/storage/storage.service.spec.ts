@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { defined } from '../../test/support/defined';
 import { StorageService } from './storage.service';
 import type { Env } from '../config/env.schema';
 
@@ -91,9 +92,12 @@ describe('StorageService.deletePrefix', () => {
       (c) => c.constructor.name === 'DeleteObjectsCommand',
     );
     expect(lists.length).toBeGreaterThanOrEqual(2);
-    expect(lists[0].input.Prefix).toBe('documents/u1/');
-    expect(lists[0].input.Bucket).toBe('dashflow-app');
-    expect(lists[1].input.ContinuationToken).toBe('tok1');
+    const firstList = defined(lists[0], 'premier ListObjectsV2');
+    expect(firstList.input.Prefix).toBe('documents/u1/');
+    expect(firstList.input.Bucket).toBe('dashflow-app');
+    expect(
+      defined(lists[1], 'second ListObjectsV2').input.ContinuationToken,
+    ).toBe('tok1');
     const deletedKeys = deletes.flatMap((d) =>
       (d.input.Delete as { Objects: { Key: string }[] }).Objects.map(
         (o) => o.Key,

@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from '../src/db/schema';
 import { DemoService } from '../src/modules/demo/demo.service';
 import type { Env } from '../src/config/env.schema';
+import { firstRow } from '../src/common/first-row';
 
 // DATABASE_URL est injecté via vitest.integration.config.ts. Requiert une DB locale
 // restaurée depuis la prod (`make db-restore`) afin d'avoir le compte démo + les snapshots
@@ -24,16 +25,17 @@ describe('DemoService.reset (intégration DB locale)', () => {
     const demo = await client<
       { id: string }[]
     >`select id from users where is_demo_account = true limit 1`;
-    if (demo.length === 0) {
+    const [demoUser] = demo;
+    if (demoUser === undefined) {
       console.warn('Pas de compte démo en DB locale — test ignoré');
       return;
     }
-    const demoId = demo[0].id;
+    const demoId = demoUser.id;
 
     const seed = await client<
       { reg: string | null }[]
     >`select to_regclass('public.demo_seed_patients') as reg`;
-    const hasSeed = seed[0].reg != null;
+    const hasSeed = firstRow(seed, 'select to_regclass').reg != null;
 
     // Simule l'échec rapporté : le snapshot pointe un user inexistant (compte démo recréé).
     if (hasSeed) {
