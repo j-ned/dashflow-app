@@ -30,8 +30,8 @@ const isSealable = (v: unknown): v is string | number | boolean | null =>
 export const rowAad = (rowId: string): string => `dashflow:row:${rowId}`;
 
 export class BlobBindingError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'BlobBindingError';
   }
 }

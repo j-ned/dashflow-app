@@ -49,7 +49,7 @@ export class HttpSalaryArchiveGateway implements SalaryArchiveGateway {
         const fd = new FormData();
         fd.append('id', rowId);
         if (file) {
-          return from(encryptFile(file, key)).pipe(
+          return from(encryptFile(file, key, rowId)).pipe(
             switchMap((encryptedBlob) => {
               fd.append(
                 'payslip',
@@ -111,6 +111,7 @@ export class HttpSalaryArchiveGateway implements SalaryArchiveGateway {
       this.api.getBlob(`/salary-archives/${id}/payslip`),
       this.crypto.getMasterKey(),
       'application/pdf',
+      id,
     );
   }
 }

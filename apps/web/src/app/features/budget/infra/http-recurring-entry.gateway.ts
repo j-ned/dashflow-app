@@ -73,7 +73,7 @@ export class HttpRecurringEntryGateway implements RecurringEntryGateway {
       return this.api.postForm(`/recurring-entries/${id}/payslip`, fd);
     }
 
-    return from(encryptFile(file, key)).pipe(
+    return from(encryptFile(file, key, id)).pipe(
       switchMap((encryptedBlob) => {
         const fd = new FormData();
         fd.append(
@@ -93,6 +93,7 @@ export class HttpRecurringEntryGateway implements RecurringEntryGateway {
       this.api.getBlob(`/recurring-entries/${id}/payslip`),
       this.crypto.getMasterKey(),
       'application/pdf',
+      id,
     );
   }
 

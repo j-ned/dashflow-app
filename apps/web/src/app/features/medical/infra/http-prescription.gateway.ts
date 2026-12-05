@@ -92,7 +92,7 @@ export class HttpPrescriptionGateway implements PrescriptionGateway {
       return this.api.postForm<Prescription>(`/prescriptions/${id}/document`, formData);
     }
 
-    return from(encryptFile(file, key)).pipe(
+    return from(encryptFile(file, key, id)).pipe(
       switchMap((encryptedBlob) => {
         const formData = new FormData();
         formData.append(
@@ -112,6 +112,7 @@ export class HttpPrescriptionGateway implements PrescriptionGateway {
       this.api.getBlob(`/prescriptions/${id}/document`),
       this.crypto.getMasterKey(),
       'application/pdf',
+      id,
     );
   }
 

@@ -6,7 +6,12 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '@env/environment';
 import { HttpSalaryArchiveGateway } from './http-salary-archive.gateway';
 import { CryptoStore } from '@core/services/crypto/crypto.store';
-import { decryptEntity, encryptEntity } from '@core/services/crypto/entity-crypto';
+import {
+  BlobBindingError,
+  decryptEntity,
+  encryptEntity,
+} from '@core/services/crypto/entity-crypto';
+import { decryptFile } from '@core/services/crypto/file-crypto';
 import { SalaryArchive } from '../domain/models/salary-archive.model';
 
 const BASE = environment.apiUrl;
@@ -161,6 +166,25 @@ describe('HttpSalaryArchiveGateway (compte chiffré, E2EE) : create()', () => {
       key,
     );
     expect(sensitive).not.toHaveProperty('payslip');
+  });
+
+  it('lie la fiche de paie chiffrée à l’id de la ligne envoyé : illisible pour une autre ligne', async () => {
+    const promise = firstValueFrom(gateway.create(buildFormData(true)));
+    const req = await waitForRequest(httpController, `${BASE}/salary-archives`);
+
+    const row = await encryptEntity(ARCHIVE as Record<string, unknown>, CLEARTEXT_KEYS, key);
+    req.flush(row);
+    httpController.verify();
+    await promise;
+
+    const body = req.request.body as FormData;
+    const payslip = body.get('payslip') as File;
+    const rowId = body.get('id') as string;
+    const ownRow = await decryptFile(payslip, key, 'application/pdf', rowId);
+    expect(await ownRow.text()).toBe('%PDF-1.4 fake bulletin');
+    await expect(
+      decryptFile(payslip, key, 'application/pdf', crypto.randomUUID()),
+    ).rejects.toBeInstanceOf(BlobBindingError);
   });
 
   it('sans fiche de paie : POST avec encryptedData + clés claires, aucun champ fichier', async () => {

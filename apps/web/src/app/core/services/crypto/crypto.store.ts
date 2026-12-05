@@ -256,9 +256,14 @@ export async function decryptWithKey(blob: string, key: CryptoKey, aad?: string)
 export async function encryptBufferWithKey(
   data: ArrayBuffer,
   key: CryptoKey,
+  aad?: string,
 ): Promise<ArrayBuffer> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, ...(aad ? { additionalData: new TextEncoder().encode(aad) } : {}) },
+    key,
+    data,
+  );
 
   const combined = new Uint8Array(IV_BYTES + ciphertext.byteLength);
   combined.set(iv);
@@ -270,11 +275,16 @@ export async function encryptBufferWithKey(
 export async function decryptBufferWithKey(
   data: ArrayBuffer,
   key: CryptoKey,
+  aad?: string,
 ): Promise<ArrayBuffer> {
   const combined = new Uint8Array(data);
   const iv = combined.slice(0, IV_BYTES);
   const ciphertext = combined.slice(IV_BYTES);
-  return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv, ...(aad ? { additionalData: new TextEncoder().encode(aad) } : {}) },
+    key,
+    ciphertext,
+  );
 }
 
 export function bufferToBase64(buffer: ArrayBuffer): string {

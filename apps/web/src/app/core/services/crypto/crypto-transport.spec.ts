@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { firstValueFrom, of } from 'rxjs';
-import { decryptList, decryptOne, mutateEncrypted } from './crypto-transport';
+import { decryptBlob, decryptList, decryptOne, mutateEncrypted } from './crypto-transport';
+import { encryptFile } from './file-crypto';
 import { ApiRow, BlobBindingError, decryptEntity, encryptEntity } from './entity-crypto';
 
 describe('mutateEncrypted', () => {
@@ -113,5 +114,32 @@ describe('decryptList / decryptOne : conversion des lignes', () => {
     );
 
     expect(list).toEqual([{ id: 't2', amount: 7 }]);
+  });
+});
+
+describe('decryptBlob : fichier lié à sa ligne', () => {
+  let key: CryptoKey;
+  beforeAll(async () => {
+    key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, [
+      'encrypt',
+      'decrypt',
+    ]);
+  });
+  const served = () =>
+    encryptFile(new File(['%PDF-1.4 bulletin'], 'b.pdf', { type: 'application/pdf' }), key, 'r1');
+
+  it('servi pour sa ligne : déchiffré avec son MIME d’origine', async () => {
+    const blob = await firstValueFrom(
+      decryptBlob(of(await served()), key, 'application/octet-stream', 'r1'),
+    );
+
+    expect(blob.type).toBe('application/pdf');
+    expect(await blob.text()).toBe('%PDF-1.4 bulletin');
+  });
+
+  it('servi pour une autre ligne : refusé', async () => {
+    await expect(
+      firstValueFrom(decryptBlob(of(await served()), key, 'application/pdf', 'r2')),
+    ).rejects.toBeInstanceOf(BlobBindingError);
   });
 });

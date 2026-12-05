@@ -82,11 +82,12 @@ export function decryptBlob(
   blob$: Observable<Blob>,
   key: CryptoKey | null,
   mimeType: string,
+  rowId: string,
 ): Observable<Blob> {
   return blob$.pipe(
     switchMap((blob) =>
       key && blob.type === 'application/octet-stream'
-        ? from(decryptFile(blob, key, mimeType))
+        ? from(decryptFile(blob, key, mimeType, rowId))
         : from([blob]),
     ),
   );
