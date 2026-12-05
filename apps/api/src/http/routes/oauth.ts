@@ -57,9 +57,8 @@ export function oauthRoutes(d: HttpDeps) {
 
   return (
     new Hono<AppEnv>()
-      .get('/', strict, async (c) => {
-        const { url, state, codeVerifier } =
-          await d.oauth.createAuthorization();
+      .get('/', strict, (c) => {
+        const { url, state, codeVerifier } = d.oauth.createAuthorization();
         setAppCookie(c, OAUTH_STATE_COOKIE, state, oauthCookieOptions(isProd));
         setAppCookie(
           c,
