@@ -22,7 +22,7 @@ describe('sentryOptions', () => {
       httpBodies: [],
       cookies: false,
       httpHeaders: { request: false, response: false },
-      queryParams: false,
+      urlQueryParams: false,
     });
   });
 
