@@ -1,8 +1,8 @@
 # Contexte de build = racine du monorepo : docker build -f apps/api/Dockerfile .
 # ── Stage 1: build (deps complètes + compilation TS) ──
-FROM node:22-alpine AS build
-# Version pnpm lue depuis "packageManager" (package.json racine) — source unique, pas de version en dur ici.
-RUN corepack enable
+FROM node:26-alpine AS build
+# L'image Node 26 ne livre plus corepack : on l'installe. La version de pnpm reste lue depuis "packageManager" (package.json racine).
+RUN npm install -g corepack@0.36.0 && corepack enable
 # Toolchain pour les modules natifs (argon2)
 RUN apk add --no-cache python3 make g++
 WORKDIR /repo
@@ -14,8 +14,8 @@ COPY apps/api/src/ apps/api/src/
 RUN pnpm --filter @dashflow/api build
 
 # ── Stage 2: deps de prod uniquement (argon2 recompilé pour la cible) ──
-FROM node:22-alpine AS prod-deps
-RUN corepack enable
+FROM node:26-alpine AS prod-deps
+RUN npm install -g corepack@0.36.0 && corepack enable
 RUN apk add --no-cache python3 make g++
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -23,7 +23,7 @@ COPY apps/api/package.json apps/api/
 RUN pnpm install --prod --frozen-lockfile --filter @dashflow/api
 
 # ── Stage 3: runtime ──
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production
 # Même arborescence que le workspace : apps/api/node_modules contient des liens vers /app/node_modules/.pnpm.
 WORKDIR /app/apps/api

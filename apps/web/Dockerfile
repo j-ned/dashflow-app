@@ -1,8 +1,8 @@
 # Contexte de build = racine du monorepo : docker build -f apps/web/Dockerfile .
 # ── Stage 1: build Angular ──
-FROM node:22-alpine AS build
-# Version pnpm lue depuis "packageManager" (package.json racine).
-RUN corepack enable
+FROM node:26-alpine AS build
+# L'image Node 26 ne livre plus corepack : on l'installe. La version de pnpm reste lue depuis "packageManager" (package.json racine).
+RUN npm install -g corepack@0.36.0 && corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
