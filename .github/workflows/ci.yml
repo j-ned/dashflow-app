@@ -12,6 +12,8 @@ on:
   pull_request:
     branches: [master]
     paths-ignore: *non-source-paths
+  # Republier et redéployer sans changement de code (ex. image de base node corrigée).
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -132,7 +134,7 @@ jobs:
         app: [web, api]
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/dashflow-${{ matrix.app }}
-      PUBLISH: ${{ github.ref == 'refs/heads/master' && github.event_name == 'push' }}
+      PUBLISH: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Set up Docker Buildx
@@ -175,7 +177,7 @@ jobs:
       packages: write
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/dashflow-backup
-      PUBLISH: ${{ github.ref == 'refs/heads/master' && github.event_name == 'push' }}
+      PUBLISH: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Build
@@ -226,7 +228,7 @@ jobs:
     name: Déploiement Dokploy
     runs-on: ubuntu-latest
     needs: [docker, backup-image, deploy-checks, api-e2e, audit]
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Déclenchement
